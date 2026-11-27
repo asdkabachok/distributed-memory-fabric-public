@@ -2,7 +2,9 @@
 
 const byId = id => document.getElementById(id);
 const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
-const pageMiB = pages => number.format(pages * 4096 / 1048576) + " MiB";
+const memoryNumber = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
+const pageMiB = pages => memoryNumber.format(pages * 4096 / 1048576) + " MiB";
+const percent = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 });
 const rate = bytes => bytes == null ? "—" : number.format(bytes / 1048576) + " MiB/s";
 const online = peer => peer.generation != null;
 const exportLabels = {
@@ -58,7 +60,9 @@ function render(status) {
   const { total_pages: total, free_pages: free } = status.provider;
   byId("node").textContent = status.node;
   byId("memory").textContent = pageMiB(free);
-  byId("memory-used").value = total ? (total - free) / total : 0;
+  const used = total ? (total - free) / total : 0;
+  byId("memory-used").value = used;
+  byId("memory-usage").textContent = total ? percent.format(used) + " used" : "No RAM reserved";
   byId("memory-detail").textContent = "Free of " + pageMiB(total) + " reserved";
   byId("online").textContent = status.peers.filter(online).length;
   byId("peer-detail").textContent = "Of " + status.peers.length + " configured";
@@ -110,6 +114,7 @@ async function refresh() {
 byId("refresh").addEventListener("click", refresh);
 byId("pause").addEventListener("click", () => {
   paused = !paused;
+  byId("pause").setAttribute("aria-pressed", String(paused));
   byId("pause").textContent = paused ? "Resume auto-refresh" : "Pause auto-refresh";
   if (paused) clearTimeout(timer);
   else refresh();
@@ -121,6 +126,35 @@ function updateNav() {
     else link.removeAttribute("aria-current");
   }
 }
+const paletteKey = "dmf.dashboard.palette";
+const paletteOptions = byId("palette-options");
+const paletteInputs = Array.from(paletteOptions.querySelectorAll("input"));
+
+function applyPalette(input) {
+  document.documentElement.dataset.palette = input.value;
+  byId("palette-name").textContent = input.labels[0].textContent.trim();
+  input.checked = true;
+}
+
+let savedPalette;
+try {
+  savedPalette = localStorage.getItem(paletteKey);
+} catch {
+  // Keep the chooser usable when browser storage is unavailable.
+}
+applyPalette(paletteInputs.find(input => input.value === savedPalette) || paletteInputs[0]);
+paletteOptions.addEventListener("change", event => {
+  const input = event.target;
+  if (!paletteInputs.includes(input)) return;
+  applyPalette(input);
+  try {
+    localStorage.setItem(paletteKey, input.value);
+  } catch {
+    // The selection still applies to this page.
+  }
+});
+byId("palettes").addEventListener("click", () => byId("appearance").showModal());
+
 window.addEventListener("hashchange", updateNav);
 updateNav();
 refresh();

@@ -8,40 +8,53 @@
   <script src="app.js" defer></script>
 </head>
 <body>
-  <header class="bar">
-    <a class="brand" href="#overview"><span aria-hidden="true">◈</span> DMF</a>
-    <nav aria-label="Workspaces">
-      <a href="#overview" aria-current="location">Overview</a>
-      <a href="#peers">Peers</a>
-      <a href="#export">Export</a>
+  <a class="skip" href="#overview">Skip to dashboard</a>
+  <aside class="rail" aria-label="Dashboard controls">
+    <a class="brand" href="#overview">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Memory Fabric</span>
+    </a>
+    <nav aria-label="Dashboard">
+      <a href="#overview" aria-current="location"><span class="nav-icon overview-icon" aria-hidden="true"></span>Overview</a>
+      <a href="#peers"><span class="nav-icon peers-icon" aria-hidden="true"></span>Peer links</a>
+      <a href="#export"><span class="nav-icon export-icon" aria-hidden="true"></span>NBD export</a>
     </nav>
-    <div id="connection" class="state" role="status">Connecting</div>
-  </header>
+    <button id="palettes" class="palette-trigger" type="button" aria-haspopup="dialog">
+      <span class="palette-sample" aria-hidden="true"></span>
+      <span>Palette <small id="palette-name">Ember</small></span>
+    </button>
+  </aside>
   <main>
+    <header class="bar">
+      <p id="connection" class="state" role="status">Connecting</p>
+      <div class="controls">
+        <button id="pause" type="button" aria-pressed="false">Pause auto-refresh</button>
+        <button id="refresh" class="primary" type="button">Refresh now</button>
+      </div>
+    </header>
     <section id="overview" aria-labelledby="title">
       <div class="intro">
-        <div>
-          <h1 id="title">Distributed<br>Memory Fabric<span>.</span></h1>
-          <p id="node" class="mono">Waiting for node status</p>
-        </div>
-        <div class="controls">
-          <button id="refresh" type="button">Refresh now</button>
-          <button id="pause" type="button">Pause auto-refresh</button>
-        </div>
+        <h1 id="title">Cluster overview</h1>
+        <p id="node" class="mono">Waiting for node status</p>
       </div>
       <div class="overview-grid">
-        <article class="tile accent">
-          <h2>Provider memory</h2>
-          <p class="value" id="memory">—</p>
-          <progress id="memory-used" max="1" value="0" aria-label="Provider memory used"></progress>
-          <p class="detail mono" id="memory-detail">—</p>
+        <article class="tile memory-card">
+          <div class="card-content">
+            <h2>Provider memory</h2>
+            <p class="value" id="memory">—</p>
+            <p class="detail" id="memory-detail">—</p>
+          </div>
+          <div class="memory-scale">
+            <progress id="memory-used" max="1" value="0" aria-label="Provider memory used"></progress>
+            <p class="detail" id="memory-usage">—</p>
+          </div>
         </article>
-        <article class="tile">
+        <article class="tile summary">
           <h2>Peers online</h2>
           <p class="value" id="online">—</p>
           <p class="detail" id="peer-detail">—</p>
         </article>
-        <article class="tile">
+        <article class="tile summary">
           <h2>Node endpoint</h2>
           <p class="endpoint mono" id="listen">—</p>
           <p class="detail" id="updated">—</p>
@@ -51,10 +64,10 @@
     <section id="peers" class="tile section" aria-labelledby="peer-title">
       <div class="section-heading">
         <h2 id="peer-title">Peer links</h2>
-        <label>Show <select id="filter"><option value="all">All peers</option><option value="online">Online</option><option value="offline">Offline</option></select></label>
+        <label class="filter">Show <select id="filter"><option value="all">All peers</option><option value="online">Online</option><option value="offline">Offline</option></select></label>
       </div>
-      <p class="detail" id="peer-empty">Waiting for node status.</p>
-      <div class="scroll">
+      <p class="detail empty" id="peer-empty">Waiting for node status.</p>
+      <div class="scroll" role="region" aria-label="Peer link measurements" tabindex="0">
         <table id="peer-table" hidden>
           <thead><tr><th scope="col">Node</th><th scope="col">State</th><th scope="col">RTT</th><th scope="col">Upload</th><th scope="col">Download</th><th scope="col">Free RAM</th><th scope="col">Errors</th></tr></thead>
           <tbody id="peer-rows"></tbody>
@@ -62,10 +75,46 @@
       </div>
     </section>
     <section id="export" class="tile section" aria-labelledby="export-title">
-      <h2 id="export-title">NBD export</h2>
-      <p class="detail" id="export-empty">Waiting for node status.</p>
+      <div class="section-heading">
+        <h2 id="export-title">NBD export</h2>
+      </div>
+      <p class="detail empty" id="export-empty">Waiting for node status.</p>
       <dl class="metrics" id="export-metrics" hidden></dl>
     </section>
   </main>
+
+  <dialog id="appearance" aria-labelledby="appearance-title">
+    <form method="dialog" class="dialog-heading">
+      <h2 id="appearance-title">Color palette</h2>
+      <button class="primary" type="submit" autofocus>Done</button>
+    </form>
+    <fieldset class="palette-grid" id="palette-options" aria-label="Color palette">
+      <label class="palette-option">
+        <input type="radio" name="palette" value="ember" checked>
+        <span class="palette-preview" data-palette="ember" aria-hidden="true"></span>
+        <span>Ember</span>
+      </label>
+      <label class="palette-option">
+        <input type="radio" name="palette" value="rose">
+        <span class="palette-preview" data-palette="rose" aria-hidden="true"></span>
+        <span>Rose</span>
+      </label>
+      <label class="palette-option">
+        <input type="radio" name="palette" value="violet">
+        <span class="palette-preview" data-palette="violet" aria-hidden="true"></span>
+        <span>Violet</span>
+      </label>
+      <label class="palette-option">
+        <input type="radio" name="palette" value="arctic">
+        <span class="palette-preview" data-palette="arctic" aria-hidden="true"></span>
+        <span>Arctic</span>
+      </label>
+      <label class="palette-option">
+        <input type="radio" name="palette" value="linen">
+        <span class="palette-preview" data-palette="linen" aria-hidden="true"></span>
+        <span>Linen</span>
+      </label>
+    </fieldset>
+  </dialog>
 </body>
 </html>

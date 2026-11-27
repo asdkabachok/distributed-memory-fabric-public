@@ -76,8 +76,8 @@ async fn mutually_authenticated_nodes_exchange_and_reclaim_ram() {
     let directory = tempfile::tempdir().unwrap();
     let root = directory.path();
     write_pki(root, &["a.dmf.test", "b.dmf.test"]);
-    let (a_client, a_server) = tls(&root, "a.dmf.test");
-    let (b_client, b_server) = tls(&root, "b.dmf.test");
+    let (a_client, a_server) = tls(root, "a.dmf.test");
+    let (b_client, b_server) = tls(root, "b.dmf.test");
     let a = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let b = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let a_addr = a.local_addr().unwrap();
