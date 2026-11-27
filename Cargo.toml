@@ -1,0 +1,26 @@
+[workspace]
+members = ["protocol", "transport", "scheduler", "allocator", "nbd", "cli"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+anyhow = "1"
+libc = "0.2"
+lz4_flex = "0.11"
+memmap2 = "0.9"
+tokio = { version = "1", features = ["full"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "logging"] }
+rustls-pemfile = "2"
+mdns-sd = "0.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.9"
+clap = { version = "4", features = ["derive"] }
+dmf-protocol = { path = "protocol" }
+dmf-transport = { path = "transport" }
+dmf-scheduler = { path = "scheduler" }
+dmf-allocator = { path = "allocator" }
+dmf-nbd = { path = "nbd" }

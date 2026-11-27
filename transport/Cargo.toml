@@ -1,0 +1,17 @@
+[package]
+name = "dmf-transport"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+mdns-sd.workspace = true
+memmap2.workspace = true
+rustls-pemfile.workspace = true
+serde.workspace = true
+tokio.workspace = true
+tokio-rustls.workspace = true
+dmf-protocol.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

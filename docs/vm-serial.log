@@ -1,0 +1,1227 @@
++ busybox --install -s /bin
++ mount -t sysfs sysfs /sys
++ mount -t devtmpfs devtmpfs /dev
++ ulimit -l unlimited
++ read -r module
++ insmod /mods/nbd.ko 'nbds_max=2' 'max_part=0'
++ read -r module
++ insmod /mods/lz4hc_compress.ko
++ read -r module
++ insmod /mods/842_compress.ko
++ read -r module
++ insmod /mods/842_decompress.ko
++ read -r module
++ insmod /mods/zram.ko
++ read -r module
++ insmod /mods/veth.ko
++ read -r module
++ insmod /mods/llc.ko
++ read -r module
++ insmod /mods/stp.ko
++ read -r module
++ insmod /mods/bridge.ko
++ read -r module
++ insmod /mods/udp_tunnel.ko
++ read -r module
++ insmod /mods/ip6_udp_tunnel.ko
++ read -r module
++ insmod /mods/libcurve25519.ko
++ read -r module
++ insmod /mods/wireguard.ko
++ read -r module
++ insmod /mods/sch_netem.ko
++ read -r module
++ mount /dev/vda /mnt
++ mount -t cgroup2 none /sys/fs/cgroup
++ /tools/ip link set lo up
++ /tools/ip link add br1 type bridge mcast_snooping 0
++ /tools/ip addr add 192.168.1.1/24 dev br1
++ /tools/ip link set br1 up
++ /tools/ip link add br2 type bridge mcast_snooping 0
++ /tools/ip addr add 192.168.2.1/24 dev br2
++ /tools/ip link set br2 up
++ echo 1
++ node_index=0
++ node_index=1
++ lan=1
++ /tools/ip netns add a
++ /tools/ip link add v-a type veth peer name eth0 netns a
++ /tools/ip link set v-a master br1
++ /tools/ip link set v-a up
++ /tools/ip -n a addr add 192.168.1.11/24 dev eth0
++ /tools/ip -n a link set lo up
++ /tools/ip -n a link set eth0 up
++ /tools/ip -n a route add default via 192.168.1.1
++ wg genkey
++ wg pubkey
++ node_index=2
++ lan=1
++ /tools/ip netns add b
++ /tools/ip link add v-b type veth peer name eth0 netns b
++ /tools/ip link set v-b master br1
++ /tools/ip link set v-b up
++ /tools/ip -n b addr add 192.168.1.12/24 dev eth0
++ /tools/ip -n b link set lo up
++ /tools/ip -n b link set eth0 up
++ /tools/ip -n b route add default via 192.168.1.1
++ wg genkey
++ wg pubkey
++ node_index=3
++ lan=2
++ /tools/ip netns add c
++ /tools/ip link add v-c type veth peer name eth0 netns c
++ /tools/ip link set v-c master br2
++ /tools/ip link set v-c up
++ /tools/ip -n c addr add 192.168.2.13/24 dev eth0
++ /tools/ip -n c link set lo up
++ /tools/ip -n c link set eth0 up
++ /tools/ip -n c route add default via 192.168.2.1
++ wg genkey
++ wg pubkey
++ node_index=4
++ lan=2
++ /tools/ip netns add d
++ /tools/ip link add v-d type veth peer name eth0 netns d
++ /tools/ip link set v-d master br2
++ /tools/ip link set v-d up
++ /tools/ip -n d addr add 192.168.2.14/24 dev eth0
++ /tools/ip -n d link set lo up
++ /tools/ip -n d link set eth0 up
++ /tools/ip -n d route add default via 192.168.2.1
++ wg genkey
++ wg pubkey
++ idx=1
++ lan=1
++ /tools/ip -n a link add wg0 type wireguard
++ /tools/ip -n a addr add 10.44.0.1/24 dev wg0
++ /tools/ip netns exec a wg set wg0 listen-port 51820 private-key /lab/a/wg.key
++ /tools/ip -n a link set wg0 up
++ /tools/ip netns exec a /tools/tc qdisc add dev wg0 root netem delay 5ms
++ mkdir -m 700 /run/a
++ cfg=/lab/a/node.toml
++ cat
++ peer_idx=0
++ peer_idx=1
++ peer_lan=1
++ '[' a '!=' a ]
++ continue
++ peer_idx=2
++ peer_lan=1
++ '[' b '!=' a ]
++ '[' 1 '=' 1 ]
++ echo '"b.dmf.test" = []'
++ peer_idx=3
++ peer_lan=2
++ '[' c '!=' a ]
++ '[' 2 '=' 1 ]
++ cat /lab/c/wg.pub
++ /tools/ip netns exec a wg set wg0 peer 'gylXqHz7ZGXjQKU8VIhmkEDVxHxSRAvrZtLWi6JgSzk=' allowed-ips 10.44.0.3/32 endpoint 192.168.2.13:51820
++ echo '"c.dmf.test" = ["10.44.0.3:7443"]'
++ peer_idx=4
++ peer_lan=2
++ '[' d '!=' a ]
++ '[' 2 '=' 1 ]
++ cat /lab/d/wg.pub
++ /tools/ip netns exec a wg set wg0 peer 'MYe3AB4AaZAlHzwDPaK0SE++H3Jdifw82liy6RXF1wY=' allowed-ips 10.44.0.4/32 endpoint 192.168.2.14:51820
++ echo '"d.dmf.test" = ["10.44.0.4:7443"]'
++ '[' a '=' a ]
++ cat
++ idx=2
++ lan=1
++ /tools/ip -n b link add wg0 type wireguard
++ /tools/ip -n b addr add 10.44.0.2/24 dev wg0
++ /tools/ip netns exec b wg set wg0 listen-port 51820 private-key /lab/b/wg.key
++ /tools/ip -n b link set wg0 up
++ /tools/ip netns exec b /tools/tc qdisc add dev wg0 root netem delay 5ms
++ mkdir -m 700 /run/b
++ cfg=/lab/b/node.toml
++ cat
++ peer_idx=0
++ peer_idx=1
++ peer_lan=1
++ '[' a '!=' b ]
++ '[' 1 '=' 1 ]
++ echo '"a.dmf.test" = []'
++ peer_idx=2
++ peer_lan=1
++ '[' b '!=' b ]
++ continue
++ peer_idx=3
++ peer_lan=2
++ '[' c '!=' b ]
++ '[' 2 '=' 1 ]
++ cat /lab/c/wg.pub
++ /tools/ip netns exec b wg set wg0 peer 'gylXqHz7ZGXjQKU8VIhmkEDVxHxSRAvrZtLWi6JgSzk=' allowed-ips 10.44.0.3/32 endpoint 192.168.2.13:51820
++ echo '"c.dmf.test" = ["10.44.0.3:7443"]'
++ peer_idx=4
++ peer_lan=2
++ '[' d '!=' b ]
++ '[' 2 '=' 1 ]
++ cat /lab/d/wg.pub
++ /tools/ip netns exec b wg set wg0 peer 'MYe3AB4AaZAlHzwDPaK0SE++H3Jdifw82liy6RXF1wY=' allowed-ips 10.44.0.4/32 endpoint 192.168.2.14:51820
++ echo '"d.dmf.test" = ["10.44.0.4:7443"]'
++ '[' b '=' a ]
++ idx=3
++ lan=2
++ /tools/ip -n c link add wg0 type wireguard
++ /tools/ip -n c addr add 10.44.0.3/24 dev wg0
++ /tools/ip netns exec c wg set wg0 listen-port 51820 private-key /lab/c/wg.key
++ /tools/ip -n c link set wg0 up
++ /tools/ip netns exec c /tools/tc qdisc add dev wg0 root netem delay 5ms
++ mkdir -m 700 /run/c
++ cfg=/lab/c/node.toml
++ cat
++ peer_idx=0
++ peer_idx=1
++ peer_lan=1
++ '[' a '!=' c ]
++ '[' 1 '=' 2 ]
++ cat /lab/a/wg.pub
++ /tools/ip netns exec c wg set wg0 peer 'LXYD/IPVR16sujO2c/aeadUJqDzpkHnGYdjksNpD7mA=' allowed-ips 10.44.0.1/32 endpoint 192.168.1.11:51820
++ echo '"a.dmf.test" = ["10.44.0.1:7443"]'
++ peer_idx=2
++ peer_lan=1
++ '[' b '!=' c ]
++ '[' 1 '=' 2 ]
++ cat /lab/b/wg.pub
++ /tools/ip netns exec c wg set wg0 peer 'EdrvZz+VdOXlzGK0rb5fjt5G/deKFI3dT3uEwh966A4=' allowed-ips 10.44.0.2/32 endpoint 192.168.1.12:51820
++ echo '"b.dmf.test" = ["10.44.0.2:7443"]'
++ peer_idx=3
++ peer_lan=2
++ '[' c '!=' c ]
++ continue
++ peer_idx=4
++ peer_lan=2
++ '[' d '!=' c ]
++ '[' 2 '=' 2 ]
++ echo '"d.dmf.test" = []'
++ '[' c '=' a ]
++ idx=4
++ lan=2
++ /tools/ip -n d link add wg0 type wireguard
++ /tools/ip -n d addr add 10.44.0.4/24 dev wg0
++ /tools/ip netns exec d wg set wg0 listen-port 51820 private-key /lab/d/wg.key
++ /tools/ip -n d link set wg0 up
++ /tools/ip netns exec d /tools/tc qdisc add dev wg0 root netem delay 5ms
++ mkdir -m 700 /run/d
++ cfg=/lab/d/node.toml
++ cat
++ peer_idx=0
++ peer_idx=1
++ peer_lan=1
++ '[' a '!=' d ]
++ '[' 1 '=' 2 ]
++ cat /lab/a/wg.pub
++ /tools/ip netns exec d wg set wg0 peer 'LXYD/IPVR16sujO2c/aeadUJqDzpkHnGYdjksNpD7mA=' allowed-ips 10.44.0.1/32 endpoint 192.168.1.11:51820
++ echo '"a.dmf.test" = ["10.44.0.1:7443"]'
++ peer_idx=2
++ peer_lan=1
++ '[' b '!=' d ]
++ '[' 1 '=' 2 ]
++ cat /lab/b/wg.pub
++ /tools/ip netns exec d wg set wg0 peer 'EdrvZz+VdOXlzGK0rb5fjt5G/deKFI3dT3uEwh966A4=' allowed-ips 10.44.0.2/32 endpoint 192.168.1.12:51820
++ echo '"b.dmf.test" = ["10.44.0.2:7443"]'
++ peer_idx=3
++ peer_lan=2
++ '[' c '!=' d ]
++ '[' 2 '=' 2 ]
++ echo '"c.dmf.test" = []'
++ peer_idx=4
++ peer_lan=2
++ '[' d '!=' d ]
++ continue
++ '[' d '=' a ]
++ echo 200
++ + echo 201
+/tools/ip+ + echo 202
+/tools/ip+ echo 203
+ netns+ + seq 1 50
+/tools/ip+ peers_ready
+ netns+ status a
+ exec c dmf serve --config /lab/c/node.toml
++ return 1
++ sleep 1
+ netns exec a dmf serve --config /lab/a/node.toml
+ exec b dmf serve --config /lab/b/node.toml
++ /tools/ip netns exec d dmf serve --config /lab/d/node.toml
++ peers_ready
++ status a
++ grep -c '"generation": [0-9]' /run/a/status.json
++ '[' 2 '=' 3 ]
++ return 1
++ sleep 1
++ peers_ready
++ status a
++ grep -c '"generation": [0-9]' /run/a/status.json
++ '[' 2 '=' 3 ]
++ return 1
++ sleep 1
++ peers_ready
++ status a
++ grep -c '"generation": [0-9]' /run/a/status.json
++ '[' 2 '=' 3 ]
++ return 1
++ sleep 1
++ peers_ready
++ status a
++ grep -c '"generation": [0-9]' /run/a/status.json
++ '[' 2 '=' 3 ]
++ return 1
++ sleep 1
++ peers_ready
++ status a
++ grep -c '"generation": [0-9]' /run/a/status.json
++ '[' 3 '=' 3 ]
++ status b
++ grep -c '"generation": [0-9]' /run/b/status.json
++ '[' 3 '=' 3 ]
++ status c
++ grep -c '"generation": [0-9]' /run/c/status.json
++ '[' 3 '=' 3 ]
++ status d
++ grep -c '"generation": [0-9]' /run/d/status.json
++ '[' 3 '=' 3 ]
++ break
++ echo STATUS_BEFORE_a
+STATUS_BEFORE_a
++ cat /run/a/log
+DMF ready
++ status a
++ dmf status --socket /run/a/status
+{
+  "export": {
+    "io_errors": 0,
+    "local_reads": 0,
+    "local_slots": 0,
+    "local_writes": 0,
+    "remote_reads": 0,
+    "remote_writes": 0,
+    "shadow_only_writes": 0,
+    "shadow_reads": 0
+  },
+  "listen": "0.0.0.0:7443",
+  "node": "a.dmf.test",
+  "peers": [
+    {
+      "capacity": {
+        "free_pages": 2048,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 17602516,
+      "endpoint": "192.168.1.12:7443",
+      "errors": 1,
+      "generation": 1,
+      "last_error": "no discovered or configured address",
+      "name": "b.dmf.test",
+      "rtt_us": 434,
+      "upload_bytes_per_sec": 19058970
+    },
+    {
+      "capacity": {
+        "free_pages": 2048,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 4076530,
+      "endpoint": "10.44.0.3:7443",
+      "errors": 0,
+      "generation": 1,
+      "last_error": null,
+      "name": "c.dmf.test",
+      "rtt_us": 10211,
+      "upload_bytes_per_sec": 4649766
+    },
+    {
+      "capacity": {
+        "free_pages": 2048,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 4249924,
+      "endpoint": "10.44.0.4:7443",
+      "errors": 0,
+      "generation": 1,
+      "last_error": null,
+      "name": "d.dmf.test",
+      "rtt_us": 10277,
+      "upload_bytes_per_sec": 4713139
+    }
+  ],
+  "provider": {
+    "free_pages": 2048,
+    "total_pages": 2048
+  }
+}
++ echo STATUS_BEFORE_b
+STATUS_BEFORE_b
++ cat /run/b/log
+DMF ready
++ status b
++ dmf status --socket /run/b/status
+{
+  "export": null,
+  "listen": "0.0.0.0:7443",
+  "node": "b.dmf.test",
+  "peers": [
+    {
+      "capacity": {
+        "free_pages": 2048,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 23657371,
+      "endpoint": "192.168.1.11:7443",
+      "errors": 1,
+      "generation": 1,
+      "last_error": "no discovered or configured address",
+      "name": "a.dmf.test",
+      "rtt_us": 447,
+      "upload_bytes_per_sec": 13544606
+    },
+    {
+      "capacity": {
+        "free_pages": 2048,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 3878432,
+      "endpoint": "10.44.0.3:7443",
+      "errors": 0,
+      "generation": 1,
+      "last_error": null,
+      "name": "c.dmf.test",
+      "rtt_us": 10343,
+      "upload_bytes_per_sec": 4498833
+    },
+    {
+      "capacity": {
+        "free_pages": 2048,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 4444751,
+      "endpoint": "10.44.0.4:7443",
+      "errors": 0,
+      "generation": 1,
+      "last_error": null,
+      "name": "d.dmf.test",
+      "rtt_us": 10309,
+      "upload_bytes_per_sec": 4202413
+    }
+  ],
+  "provider": {
+    "free_pages": 2048,
+    "total_pages": 2048
+  }
+}
++ echo STATUS_BEFORE_c
+STATUS_BEFORE_c
++ cat /run/c/log
+DMF ready
++ status c
++ dmf status --socket /run/c/status
+{
+  "export": null,
+  "listen": "0.0.0.0:7443",
+  "node": "c.dmf.test",
+  "peers": [
+    {
+      "capacity": {
+        "free_pages": 2048,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 3774907,
+      "endpoint": "10.44.0.1:7443",
+      "errors": 0,
+      "generation": 1,
+      "last_error": null,
+      "name": "a.dmf.test",
+      "rtt_us": 10278,
+      "upload_bytes_per_sec": 4522236
+    },
+    {
+      "capacity": {
+        "free_pages": 2048,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 4146287,
+      "endpoint": "10.44.0.2:7443",
+      "errors": 0,
+      "generation": 1,
+      "last_error": null,
+      "name": "b.dmf.test",
+      "rtt_us": 10436,
+      "upload_bytes_per_sec": 4325711
+    },
+    {
+      "capacity": {
+        "free_pages": 2048,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 9553706,
+      "endpoint": "192.168.2.14:7443",
+      "errors": 1,
+      "generation": 1,
+      "last_error": "no discovered or configured address",
+      "name": "d.dmf.test",
+      "rtt_us": 1261,
+      "upload_bytes_per_sec": 27354477
+    }
+  ],
+  "provider": {
+    "free_pages": 2048,
+    "total_pages": 2048
+  }
+}
++ echo STATUS_BEFORE_d
+STATUS_BEFORE_d
++ cat /run/d/log
+DMF ready
++ status d
++ dmf status --socket /run/d/status
+{
+  "export": null,
+  "listen": "0.0.0.0:7443",
+  "node": "d.dmf.test",
+  "peers": [
+    {
+      "capacity": {
+        "free_pages": 2048,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 4225903,
+      "endpoint": "10.44.0.1:7443",
+      "errors": 0,
+      "generation": 1,
+      "last_error": null,
+      "name": "a.dmf.test",
+      "rtt_us": 10363,
+      "upload_bytes_per_sec": 4378330
+    },
+    {
+      "capacity": {
+        "free_pages": 2048,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 4140881,
+      "endpoint": "10.44.0.2:7443",
+      "errors": 0,
+      "generation": 1,
+      "last_error": null,
+      "name": "b.dmf.test",
+      "rtt_us": 10368,
+      "upload_bytes_per_sec": 4213865
+    },
+    {
+      "capacity": {
+        "free_pages": 2048,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 14683908,
+      "endpoint": "192.168.2.13:7443",
+      "errors": 1,
+      "generation": 1,
+      "last_error": "no discovered or configured address",
+      "name": "c.dmf.test",
+      "rtt_us": 1597,
+      "upload_bytes_per_sec": 12802019
+    }
+  ],
+  "provider": {
+    "free_pages": 2048,
+    "total_pages": 2048
+  }
+}
++ peers_ready
++ status a
++ grep -c '"generation": [0-9]' /run/a/status.json
++ '[' 3 '=' 3 ]
++ status b
++ grep -c '"generation": [0-9]' /run/b/status.json
++ '[' 3 '=' 3 ]
++ status c
++ grep -c '"generation": [0-9]' /run/c/status.json
++ '[' 3 '=' 3 ]
++ status d
++ grep -c '"generation": [0-9]' /run/d/status.json
++ '[' 3 '=' 3 ]
++ grep -q 192.168.1.12:7443 /run/a/status.json
++ grep -q 192.168.2.14:7443 /run/c/status.json
++ grep -q 10.44.0.3:7443 /run/a/status.json
++ grep -q 10.44.0.4:7443 /run/a/status.json
++ /tools/ip netns exec a wg show
+[0m[32m[1minterface[0m: [32mwg0[0m
+  [1mpublic key[0m: LXYD/IPVR16sujO2c/aeadUJqDzpkHnGYdjksNpD7mA=
+  [1mprivate key[0m: (hidden)
+  [1mlistening port[0m: 51820
+
+[33m[1mpeer[0m: [33mMYe3AB4AaZAlHzwDPaK0SE++H3Jdifw82liy6RXF1wY=[0m
+  [1mendpoint[0m: 192.168.2.14:51820
+  [1mallowed ips[0m: 10.44.0.4[36m/[0m32
+  [1mlatest handshake[0m: 5 [36mseconds[0m ago
+  [1mtransfer[0m: 555.38 [36mKiB[0m received, 553.27 [36mKiB[0m sent
+
+[33m[1mpeer[0m: [33mgylXqHz7ZGXjQKU8VIhmkEDVxHxSRAvrZtLWi6JgSzk=[0m
+  [1mendpoint[0m: 192.168.2.13:51820
+  [1mallowed ips[0m: 10.44.0.3[36m/[0m32
+  [1mlatest handshake[0m: 5 [36mseconds[0m ago
+  [1mtransfer[0m: 553.88 [36mKiB[0m received, 555.53 [36mKiB[0m sent
++ echo BENCH_LINK_WAN
+BENCH_LINK_WAN
++ /tools/ip netns exec a dmf bench link --config /lab/a/node.toml --peer c.dmf.test --endpoint 10.44.0.3:7443 --operations 64
+{
+  "page_bytes": 4096,
+  "peer": {
+    "capacity": {
+      "free_pages": 2048,
+      "total_pages": 2048
+    },
+    "download_bytes_per_sec": 4636918,
+    "endpoint": "10.44.0.3:7443",
+    "errors": 0,
+    "generation": 1,
+    "last_error": null,
+    "name": "c.dmf.test",
+    "rtt_us": 10578,
+    "upload_bytes_per_sec": 4760750
+  },
+  "tls_read": {
+    "mib_per_sec": 0.3700930007441756,
+    "operations": 64,
+    "p50_us": 10558.019,
+    "p95_us": 10701.087,
+    "p99_us": 10766.47
+  },
+  "tls_write": {
+    "mib_per_sec": 0.3725445702861258,
+    "operations": 64,
+    "p50_us": 10479.792,
+    "p95_us": 10615.917000000001,
+    "p99_us": 10656.323
+  }
+}
++ echo BENCH_LINK_LAN
+BENCH_LINK_LAN
++ /tools/ip netns exec a dmf bench link --config /lab/a/node.toml --peer b.dmf.test --endpoint 192.168.1.12:7443 --operations 256
+{
+  "page_bytes": 4096,
+  "peer": {
+    "capacity": {
+      "free_pages": 2048,
+      "total_pages": 2048
+    },
+    "download_bytes_per_sec": 58522515,
+    "endpoint": "192.168.1.12:7443",
+    "errors": 0,
+    "generation": 1,
+    "last_error": null,
+    "name": "b.dmf.test",
+    "rtt_us": 335,
+    "upload_bytes_per_sec": 56390370
+  },
+  "tls_read": {
+    "mib_per_sec": 22.40559609337819,
+    "operations": 256,
+    "p50_us": 168.376,
+    "p95_us": 229.711,
+    "p99_us": 256.281
+  },
+  "tls_write": {
+    "mib_per_sec": 21.91903520473234,
+    "operations": 256,
+    "p50_us": 169.669,
+    "p95_us": 228.589,
+    "p99_us": 258.796
+  }
+}
++ + dmf attach --socket /run/a/nbd /dev/nbd0
+attached=300
++ seq 1 10
++ cat /sys/block/nbd0/size
++ '[' 131072 '=' 131072 ]
++ break
++ cat /sys/block/nbd0/size
++ test 131072 '=' 131072
++ echo lz4
++ echo 67108864
++ echo BENCH_NBD_4
+BENCH_NBD_4
++ dmf bench block --scratch-device /dev/nbd0 --mib 4 --block-kib 4
+{
+  "block_bytes": 4096,
+  "compressible": false,
+  "direct": true,
+  "flush_us": 7114.311,
+  "order": "random",
+  "queue_depth": 1,
+  "read": {
+    "mib_per_sec": 23.469996226728707,
+    "operations": 1024,
+    "p50_us": 198.152,
+    "p95_us": 258.885,
+    "p99_us": 304.451
+  },
+  "target": "/dev/nbd0",
+  "working_set_bytes": 4194304,
+  "write": {
+    "mib_per_sec": 9.696613425762228,
+    "operations": 1024,
+    "p50_us": 376.335,
+    "p95_us": 651.832,
+    "p99_us": 766.6370000000001
+  }
+}
++ echo BENCH_ZRAM_4
+BENCH_ZRAM_4
++ dmf bench block --scratch-device /dev/zram0 --mib 4 --block-kib 4
+{
+  "block_bytes": 4096,
+  "compressible": false,
+  "direct": true,
+  "flush_us": 2.133,
+  "order": "random",
+  "queue_depth": 1,
+  "read": {
+    "mib_per_sec": 3435.351831557829,
+    "operations": 1024,
+    "p50_us": 1.042,
+    "p95_us": 1.5230000000000001,
+    "p99_us": 1.8339999999999999
+  },
+  "target": "/dev/zram0",
+  "working_set_bytes": 4194304,
+  "write": {
+    "mib_per_sec": 809.0763806534466,
+    "operations": 1024,
+    "p50_us": 3.8770000000000002,
+    "p95_us": 5.591,
+    "p99_us": 10.69
+  }
+}
++ echo BENCH_GUEST_DISK_4
+BENCH_GUEST_DISK_4
++ dmf bench block --file /mnt/nvme-backed.4 --mib 4 --block-kib 4
+{
+  "block_bytes": 4096,
+  "compressible": false,
+  "direct": true,
+  "flush_us": 8508.646,
+  "order": "random",
+  "queue_depth": 1,
+  "read": {
+    "mib_per_sec": 28.048991265712417,
+    "operations": 1024,
+    "p50_us": 135.234,
+    "p95_us": 171.993,
+    "p99_us": 193.63299999999998
+  },
+  "target": "/mnt/nvme-backed.4",
+  "working_set_bytes": 4194304,
+  "write": {
+    "mib_per_sec": 29.69699561434769,
+    "operations": 1024,
+    "p50_us": 111.188,
+    "p95_us": 177.60399999999998,
+    "p99_us": 1217.102
+  }
+}
++ echo BENCH_NBD_128
+BENCH_NBD_128
++ dmf bench block --scratch-device /dev/nbd0 --mib 4 --block-kib 128
+{
+  "block_bytes": 131072,
+  "compressible": false,
+  "direct": true,
+  "flush_us": 2559.931,
+  "order": "sequential",
+  "queue_depth": 1,
+  "read": {
+    "mib_per_sec": 28.997880305695944,
+    "operations": 32,
+    "p50_us": 4079.481,
+    "p95_us": 5957.382,
+    "p99_us": 7118.179
+  },
+  "target": "/dev/nbd0",
+  "working_set_bytes": 4194304,
+  "write": {
+    "mib_per_sec": 26.394919532283343,
+    "operations": 32,
+    "p50_us": 4722.446,
+    "p95_us": 5597.617,
+    "p99_us": 5846.294
+  }
+}
++ echo BENCH_ZRAM_128
+BENCH_ZRAM_128
++ dmf bench block --scratch-device /dev/zram0 --mib 4 --block-kib 128
+{
+  "block_bytes": 131072,
+  "compressible": false,
+  "direct": true,
+  "flush_us": 2.344,
+  "order": "sequential",
+  "queue_depth": 1,
+  "read": {
+    "mib_per_sec": 6097.393669076154,
+    "operations": 32,
+    "p50_us": 19.647,
+    "p95_us": 27.482,
+    "p99_us": 33.062000000000005
+  },
+  "target": "/dev/zram0",
+  "working_set_bytes": 4194304,
+  "write": {
+    "mib_per_sec": 1040.0524186418995,
+    "operations": 32,
+    "p50_us": 115.59599999999999,
+    "p95_us": 156.304,
+    "p99_us": 182.912
+  }
+}
++ echo BENCH_GUEST_DISK_128
+BENCH_GUEST_DISK_128
++ dmf bench block --file /mnt/nvme-backed.128 --mib 4 --block-kib 128
+{
+  "block_bytes": 131072,
+  "compressible": false,
+  "direct": true,
+  "flush_us": 8895.982,
+  "order": "sequential",
+  "queue_depth": 1,
+  "read": {
+    "mib_per_sec": 338.5310545115399,
+    "operations": 32,
+    "p50_us": 353.172,
+    "p95_us": 449.082,
+    "p99_us": 461.837
+  },
+  "target": "/mnt/nvme-backed.128",
+  "working_set_bytes": 4194304,
+  "write": {
+    "mib_per_sec": 274.2234420595003,
+    "operations": 32,
+    "p50_us": 421.471,
+    "p95_us": 621.205,
+    "p99_us": 658.244
+  }
+}
++ echo +memory
++ mkdir /sys/fs/cgroup/pressure
++ echo 50331648
++ echo 67108864
++ echo PRESSURE_WITH_PEERS
+PRESSURE_WITH_PEERS
++ metric remote_reads
++ status a
++ dmf status --socket /run/a/status
++ awk -v 'key="remote_reads":' '$1 == key { print $2 + 0; found=1 } END { exit !found }'
++ reads_before=1522
++ metric remote_writes
++ status a
++ dmf status+ awk -v 'key="remote_writes":' '$1 == key { print $2 + 0; found=1 } END { exit !found }'
+ --socket /run/a/status
++ writes_before=1536
++ pressure_test /dev/nbd0
++ mkswap /dev/nbd0
+Setting up swapspace version 1, size = 67104768 bytes
+UUID=24d8909a-45ad-478d-9880-3bbdf15945ff
++ swapon -p 10 /dev/nbd0
++ cat /proc/swaps
+Filename				Type		Size		Used		Priority
+/dev/nbd0                               partition	65532		0		10
++ sh -c 'echo $$ >/sys/fs/cgroup/pressure/cgroup.procs; exec pressure'
+PRESSURE checked_bytes=62914560 swap_bytes=30474240 populate_ms=8034.398 verify_ms=16421.142
++ swapoff /dev/nbd0
++ metric remote_reads
++ status a
++ dmf status --socket /run/a/status
++ awk -v 'key="remote_reads":' '$1 == key { print $2 + 0; found=1 } END { exit !found }'
++ reads_after=4258
++ metric remote_writes
++ + awk -v 'key="remote_writes":' '$1 == key { print $2 + 0; found=1 } END { exit !found }'
+status a
++ dmf status --socket /run/a/status
++ writes_after=5114
++ test 4258 -gt 1522
++ test 5114 -gt 1536
++ echo 'VERIFIED_REMOTE_SWAP remote_reads=2736 remote_writes=3578'
+VERIFIED_REMOTE_SWAP remote_reads=2736 remote_writes=3578
++ dd 'if=/dev/urandom' 'of=/mnt/reference' 'bs=1M' 'count=20'
+20+0 records in
+20+0 records out
+20971520 bytes (20.0MB) copied, 0.066031 seconds, 302.9MB/s
++ dd 'if=/mnt/reference' 'of=/dev/nbd0' 'bs=128K' 'conv=fsync'
+160+0 records in
+160+0 records out
+20971520 bytes (20.0MB) copied, 6.470737 seconds, 3.1MB/s
++ cat /sys/block/nbd0/queue/max_sectors_kb
+4096
++ echo STATUS_AFTER_WRITE_b
+STATUS_AFTER_WRITE_b
++ status b
++ dmf status --socket /run/b/status
++ cat /run/provider.json
+{
+  "export": null,
+  "listen": "0.0.0.0:7443",
+  "node": "b.dmf.test",
+  "peers": [
+    {
+      "capacity": {
+        "free_pages": 2048,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 45527733,
+      "endpoint": "192.168.1.11:7443",
+      "errors": 1,
+      "generation": 1,
+      "last_error": "no discovered or configured address",
+      "name": "a.dmf.test",
+      "rtt_us": 195,
+      "upload_bytes_per_sec": 59747811
+    },
+    {
+      "capacity": {
+        "free_pages": 1240,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 3949764,
+      "endpoint": "10.44.0.3:7443",
+      "errors": 0,
+      "generation": 1,
+      "last_error": null,
+      "name": "c.dmf.test",
+      "rtt_us": 10311,
+      "upload_bytes_per_sec": 4221526
+    },
+    {
+      "capacity": {
+        "free_pages": 1281,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 4565136,
+      "endpoint": "10.44.0.4:7443",
+      "errors": 0,
+      "generation": 1,
+      "last_error": null,
+      "name": "d.dmf.test",
+      "rtt_us": 10423,
+      "upload_bytes_per_sec": 3974927
+    }
+  ],
+  "provider": {
+    "free_pages": 0,
+    "total_pages": 2048
+  }
+}
++ awk '/"provider":/ { provider=1 } provider && /"free_pages":/ { found=1; used=($2 + 0 < 2048) } END { exit !(found && used) }' /run/provider.json
++ echo STATUS_AFTER_WRITE_c
+STATUS_AFTER_WRITE_c
++ status c
++ dmf status --socket /run/c/status
++ cat /run/provider.json
+{
+  "export": null,
+  "listen": "0.0.0.0:7443",
+  "node": "c.dmf.test",
+  "peers": [
+    {
+      "capacity": {
+        "free_pages": 2048,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 4399038,
+      "endpoint": "10.44.0.1:7443",
+      "errors": 0,
+      "generation": 1,
+      "last_error": null,
+      "name": "a.dmf.test",
+      "rtt_us": 10363,
+      "upload_bytes_per_sec": 4244802
+    },
+    {
+      "capacity": {
+        "free_pages": 0,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 3972995,
+      "endpoint": "10.44.0.2:7443",
+      "errors": 0,
+      "generation": 1,
+      "last_error": null,
+      "name": "b.dmf.test",
+      "rtt_us": 10360,
+      "upload_bytes_per_sec": 4061301
+    },
+    {
+      "capacity": {
+        "free_pages": 1281,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 62303092,
+      "endpoint": "192.168.2.14:7443",
+      "errors": 1,
+      "generation": 1,
+      "last_error": "no discovered or configured address",
+      "name": "d.dmf.test",
+      "rtt_us": 106,
+      "upload_bytes_per_sec": 37141373
+    }
+  ],
+  "provider": {
+    "free_pages": 1219,
+    "total_pages": 2048
+  }
+}
++ awk '/"provider":/ { provider=1 } provider && /"free_pages":/ { found=1; used=($2 + 0 < 2048) } END { exit !(found && used) }' /run/provider.json
++ echo STATUS_AFTER_WRITE_d
+STATUS_AFTER_WRITE_d
++ status d
++ dmf status --socket /run/d/status
++ cat /run/provider.json
+{
+  "export": null,
+  "listen": "0.0.0.0:7443",
+  "node": "d.dmf.test",
+  "peers": [
+    {
+      "capacity": {
+        "free_pages": 2048,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 4481525,
+      "endpoint": "10.44.0.1:7443",
+      "errors": 0,
+      "generation": 1,
+      "last_error": null,
+      "name": "a.dmf.test",
+      "rtt_us": 10205,
+      "upload_bytes_per_sec": 4406023
+    },
+    {
+      "capacity": {
+        "free_pages": 0,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 3966778,
+      "endpoint": "10.44.0.2:7443",
+      "errors": 0,
+      "generation": 1,
+      "last_error": null,
+      "name": "b.dmf.test",
+      "rtt_us": 10261,
+      "upload_bytes_per_sec": 4640799
+    },
+    {
+      "capacity": {
+        "free_pages": 1240,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 32047496,
+      "endpoint": "192.168.2.13:7443",
+      "errors": 1,
+      "generation": 1,
+      "last_error": "no discovered or configured address",
+      "name": "c.dmf.test",
+      "rtt_us": 3281,
+      "upload_bytes_per_sec": 34985414
+    }
+  ],
+  "provider": {
+    "free_pages": 1199,
+    "total_pages": 2048
+  }
+}
++ awk '/"provider":/ { provider=1 } provider && /"free_pages":/ { found=1; used=($2 + 0 < 2048) } END { exit !(found && used) }' /run/provider.json
++ cat /run/b/pid
++ kill -STOP 201
++ cat /run/c/pid
++ kill -STOP 202
++ cat /run/d/pid
++ kill -STOP 203
++ dd 'if=/dev/nbd0' 'of=/mnt/readback' 'bs=128K' 'count=160' 'iflag=direct'
+160+0 records in
+160+0 records out
+20971520 bytes (20.0MB) copied, 1.688132 seconds, 11.8MB/s
++ cmp /mnt/reference /mnt/readback
++ echo 'VERIFIED_FAILOVER bytes=20971520'
+VERIFIED_FAILOVER bytes=20971520
++ status a
++ dmf status --socket /run/a/status
+{
+  "export": {
+    "io_errors": 0,
+    "local_reads": 1024,
+    "local_slots": 256,
+    "local_writes": 1024,
+    "remote_reads": 4258,
+    "remote_writes": 7734,
+    "shadow_only_writes": 5380,
+    "shadow_reads": 5061
+  },
+  "listen": "0.0.0.0:7443",
+  "node": "a.dmf.test",
+  "peers": [
+    {
+      "capacity": null,
+      "download_bytes_per_sec": null,
+      "endpoint": null,
+      "errors": 3,
+      "generation": null,
+      "last_error": "timed out",
+      "name": "b.dmf.test",
+      "rtt_us": null,
+      "upload_bytes_per_sec": null
+    },
+    {
+      "capacity": null,
+      "download_bytes_per_sec": null,
+      "endpoint": null,
+      "errors": 1,
+      "generation": null,
+      "last_error": "timed out",
+      "name": "c.dmf.test",
+      "rtt_us": null,
+      "upload_bytes_per_sec": null
+    },
+    {
+      "capacity": {
+        "free_pages": 1199,
+        "total_pages": 2048
+      },
+      "download_bytes_per_sec": 4417495,
+      "endpoint": "10.44.0.4:7443",
+      "errors": 0,
+      "generation": 1,
+      "last_error": null,
+      "name": "d.dmf.test",
+      "rtt_us": 10244,
+      "upload_bytes_per_sec": 4534222
+    }
+  ],
+  "provider": {
+    "free_pages": 2048,
+    "total_pages": 2048
+  }
+}
++ cat /run/b/pid
++ kill -KILL 201
++ cat /run/c/pid
++ kill -KILL 202
++ cat /run/d/pid
++ kill -KILL 203
++ echo PRESSURE_WITHOUT_PEERS
+PRESSURE_WITHOUT_PEERS
++ metric shadow_reads
++ status a
++ dmf+ awk -v 'key="shadow_reads":' '$1 == key { print $2 + 0; found=1 } END { exit !found }'
+ status --socket /run/a/status
++ reads_before=5061
++ pressure_test /dev/nbd0
++ mkswap /dev/nbd0
+Setting up swapspace version 1, size = 67104768 bytes
+UUID=0b59af5d-87c3-47e9-a90b-2cba14626723
++ swapon -p 10 /dev/nbd0
++ cat /proc/swaps
+Filename				Type		Size		Used		Priority
+/dev/nbd0                               partition	65532		0		10
++ sh -c 'echo $$ >/sys/fs/cgroup/pressure/cgroup.procs; exec pressure'
+PRESSURE checked_bytes=62914560 swap_bytes=34422784 populate_ms=95.196 verify_ms=285.530
++ swapoff /dev/nbd0
++ metric shadow_reads
++ status a
++ dmf status --socket /run/a/status
++ awk -v 'key="shadow_reads":' '$1 == key { print $2 + 0; found=1 } END { exit !found }'
++ reads_after=7983
++ test 7983 -gt 5061
++ echo 'VERIFIED_SHADOW_SWAP shadow_reads=2922'
+VERIFIED_SHADOW_SWAP shadow_reads=2922
++ rm /run/b/status
++ /tools/ip netns exec b dmf serve --config /lab/b/node.toml
++ seq 1 20
++ status a
++ dmf status --socket /run/a/status
++ grep -q '"generation": 2' /run/a/rejoin.json
++ sleep 1
++ status a
++ dmf status --socket /run/a/status
++ grep -q '"generation": 2' /run/a/rejoin.json
++ sleep 1
++ status a
++ dmf status --socket /run/a/status
++ grep -q '"generation": 2' /run/a/rejoin.json
++ sleep 1
++ status a
++ dmf status --socket /run/a/status
++ grep -q '"generation": 2' /run/a/rejoin.json
++ sleep 1
++ status a
++ dmf status --socket /run/a/status
++ grep -q '"generation": 2' /run/a/rejoin.json
++ break
++ grep -q '"generation": 2' /run/a/rejoin.json
++ metric remote_writes
++ status a
++ dmf status --socket /run/a/status
++ awk -v 'key="remote_writes":' '$1 == key { print $2 + 0; found=1 } END { exit !found }'
++ writes_before=7734
++ dd 'if=/mnt/reference' 'of=/mnt/rejoin-reference' 'bs=128K' 'count=8'
+8+0 records in
+8+0 records out
+1048576 bytes (1.0MB) copied, 0.000686 seconds, 1.4GB/s
++ dd 'if=/mnt/rejoin-reference' 'of=/dev/nbd0' 'bs=128K' 'seek=224' 'oflag=direct' 'conv=fsync'
+8+0 records in
+8+0 records out
+1048576 bytes (1.0MB) copied, 0.053638 seconds, 18.6MB/s
++ dd 'if=/dev/nbd0' 'of=/mnt/rejoin-readback' 'bs=128K' 'skip=224' 'count=8' 'iflag=direct'
+8+0 records in
+8+0 records out
+1048576 bytes (1.0MB) copied, 0.043648 seconds, 22.9MB/s
++ cmp /mnt/rejoin-reference /mnt/rejoin-readback
++ metric remote_writes
++ + awk -v 'key="remote_writes":' '$1 == key { print $2 + 0; found=1 } END { exit !found }'
+status a
++ dmf status --socket /run/a/status
++ writes_after=7990
++ test 7990 -gt 7734
++ echo 'VERIFIED_REJOIN bytes=1048576 remote_writes=256'
+VERIFIED_REJOIN bytes=1048576 remote_writes=256
++ dmf detach /dev/nbd0
++ wait 300
++ echo PRESSURE_ZRAM
+PRESSURE_ZRAM
++ echo 1
++ echo lz4
++ echo 67108864
++ pressure_test /dev/zram0
++ mkswap /dev/zram0
+Setting up swapspace version 1, size = 67104768 bytes
+UUID=543ecc6e-c9e1-448d-a455-559b98bcf28f
++ swapon -p 10 /dev/zram0
++ cat /proc/swaps
+Filename				Type		Size		Used		Priority
+/dev/zram0                              partition	65532		0		10
++ sh -c 'echo $$ >/sys/fs/cgroup/pressure/cgroup.procs; exec pressure'
+PRESSURE checked_bytes=62914560 swap_bytes=13774848 populate_ms=43.089 verify_ms=40.036
++ swapoff /dev/zram0
++ echo PRESSURE_NVME_BACKED_FILE
+PRESSURE_NVME_BACKED_FILE
++ dd 'if=/dev/zero' 'of=/mnt/nvme.swap' 'bs=1M' 'count=64' 'conv=fsync'
+64+0 records in
+64+0 records out
+67108864 bytes (64.0MB) copied, 0.157217 seconds, 407.1MB/s
++ pressure_test /mnt/nvme.swap
++ mkswap /mnt/nvme.swap
+Setting up swapspace version 1, size = 67104768 bytes
+UUID=e6de0f32-ad63-44ff-be6c-f632f121e9b0
++ swapon -p 10 /mnt/nvme.swap
++ cat /proc/swaps
+Filename				Type		Size		Used		Priority
+/mnt/nvme.swap                          file		65524		0		10
++ sh -c 'echo $$ >/sys/fs/cgroup/pressure/cgroup.procs; exec pressure'
+PRESSURE checked_bytes=62914560 swap_bytes=33546240 populate_ms=47.666 verify_ms=152.453
++ swapoff /mnt/nvme.swap
++ echo DMF_VM_PASS
+DMF_VM_PASS
++ code=0
++ '[' 0 '=' 0 ]
++ echo 'DMF_VM_EXIT=0'
+DMF_VM_EXIT=0
++ busybox poweroff -f
+[   47.393684] reboot: Power down

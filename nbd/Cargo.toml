@@ -1,0 +1,10 @@
+[package]
+name = "dmf-nbd"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+libc.workspace = true
+tokio.workspace = true
+dmf-allocator.workspace = true
+dmf-protocol.workspace = true

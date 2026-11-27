@@ -1,0 +1,7 @@
+[package]
+name = "dmf-scheduler"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+dmf-transport.workspace = true

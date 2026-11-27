@@ -1,0 +1,8 @@
+[package]
+name = "dmf-protocol"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+lz4_flex.workspace = true
+tokio.workspace = true

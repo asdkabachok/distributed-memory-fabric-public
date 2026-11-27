@@ -1,0 +1,23 @@
+[package]
+name = "dmf-cli"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+toml.workspace = true
+dmf-transport.workspace = true
+dmf-allocator.workspace = true
+dmf-nbd.workspace = true
+dmf-protocol.workspace = true
+memmap2.workspace = true
+tokio-rustls.workspace = true
+
+[[bin]]
+name = "dmf"
+path = "src/main.rs"

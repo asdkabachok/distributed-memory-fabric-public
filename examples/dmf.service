@@ -1,0 +1,20 @@
+[Unit]
+Description=Distributed Memory Fabric
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=dmf
+Group=dmf
+ExecStart=/usr/local/bin/dmf serve --config /etc/dmf/node.toml
+RuntimeDirectory=dmf
+RuntimeDirectoryMode=0700
+StateDirectory=dmf
+StateDirectoryMode=0700
+UMask=0077
+LimitMEMLOCK=384M
+MemorySwapMax=0
+
+[Install]
+WantedBy=multi-user.target

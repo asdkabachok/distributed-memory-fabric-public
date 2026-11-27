@@ -1,0 +1,29 @@
+name = "a1.dmf.test"
+listen = "0.0.0.0:7443"
+
+# Fixed reservation in physical RAM. MemAvailable must cover these
+# reservations plus reserve_mib at startup.
+provider_mib = 256
+reserve_mib = 512
+peer_timeout_ms = 750
+
+ca = "/etc/dmf/pki/ca.pem"
+cert = "/etc/dmf/pki/node.pem"
+key = "/etc/dmf/pki/node.key"
+status_socket = "/run/dmf/status.sock"
+
+[mdns]
+interface = "enp1s0"
+addresses = ["192.168.10.11"]
+
+[peers]
+"a2.dmf.test" = []
+"b1.dmf.test" = ["10.44.0.3:7443"]
+"b2.dmf.test" = ["10.44.0.4:7443"]
+
+[export]
+socket = "/run/dmf/nbd.sock"
+shadow = "/var/lib/dmf/swap.backup"
+size_mib = 512
+local_mib = 64
+network_budget_ms = 1000
