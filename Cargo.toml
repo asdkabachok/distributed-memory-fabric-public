@@ -19,6 +19,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 toml = "0.9"
 clap = { version = "4", features = ["derive"] }
+getrandom = { version = "0.2", features = ["std"] }
+windows-sys = "0.61"
 dmf-protocol = { path = "protocol" }
 dmf-transport = { path = "transport" }
 dmf-scheduler = { path = "scheduler" }

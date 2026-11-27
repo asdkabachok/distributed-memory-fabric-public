@@ -1,7 +1,17 @@
-use std::{fs::File, io::BufReader, path::Path, process::Command, sync::Arc, time::Duration};
+use std::{
+    fs::{self, File},
+    io::BufReader,
+    path::Path,
+    sync::Arc,
+    time::Duration,
+};
 
 use dmf_protocol::PAGE;
 use dmf_transport::{Link, Provider, configs};
+use rcgen::{
+    BasicConstraints, CertificateParams, ExtendedKeyUsagePurpose, IsCa, Issuer, KeyPair,
+    KeyUsagePurpose,
+};
 use tokio::{
     net::TcpListener,
     time::{sleep, timeout},
@@ -21,6 +31,33 @@ fn tls(root: &Path, name: &str) -> (TlsConnector, TlsAcceptor) {
     (client.into(), server.into())
 }
 
+fn write_pki(root: &Path, names: &[&str]) {
+    let mut ca = CertificateParams::default();
+    ca.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
+    ca.key_usages = vec![KeyUsagePurpose::KeyCertSign];
+    let ca_key = KeyPair::generate().unwrap();
+    let ca_cert = ca.self_signed(&ca_key).unwrap();
+    let issuer = Issuer::new(ca, ca_key);
+    fs::write(root.join("ca.pem"), ca_cert.pem()).unwrap();
+    for name in names {
+        let dir = root.join(name);
+        fs::create_dir(&dir).unwrap();
+        let mut params = CertificateParams::new(vec![name.to_string()]).unwrap();
+        params.key_usages = vec![KeyUsagePurpose::DigitalSignature];
+        params.extended_key_usages = vec![
+            ExtendedKeyUsagePurpose::ClientAuth,
+            ExtendedKeyUsagePurpose::ServerAuth,
+        ];
+        let key = KeyPair::generate().unwrap();
+        fs::write(
+            dir.join("node.pem"),
+            params.signed_by(&key, &issuer).unwrap().pem(),
+        )
+        .unwrap();
+        fs::write(dir.join("node.key"), key.serialize_pem()).unwrap();
+    }
+}
+
 async fn until<T>(mut probe: impl FnMut() -> Option<T>) -> T {
     timeout(Duration::from_secs(6), async {
         loop {
@@ -37,17 +74,8 @@ async fn until<T>(mut probe: impl FnMut() -> Option<T>) -> T {
 #[tokio::test]
 async fn mutually_authenticated_nodes_exchange_and_reclaim_ram() {
     let directory = tempfile::tempdir().unwrap();
-    let root = directory.path().join("pki");
-    let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("../scripts/pki.sh");
-    assert!(
-        Command::new("bash")
-            .arg(script)
-            .arg(&root)
-            .args(["a.dmf.test", "b.dmf.test"])
-            .status()
-            .unwrap()
-            .success()
-    );
+    let root = directory.path();
+    write_pki(root, &["a.dmf.test", "b.dmf.test"]);
     let (a_client, a_server) = tls(&root, "a.dmf.test");
     let (b_client, b_server) = tls(&root, "b.dmf.test");
     let a = TcpListener::bind("127.0.0.1:0").await.unwrap();

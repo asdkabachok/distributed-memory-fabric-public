@@ -1,5 +1,5 @@
 use std::{
-    io::{self, Read},
+    io,
     net::SocketAddr,
     sync::{Arc, RwLock},
     time::{Duration, Instant},
@@ -191,13 +191,13 @@ impl Link {
     }
 
     pub async fn sample(&self) -> io::Result<LinkSnapshot> {
-        let probe = probe_payload()?;
+        let probe = crate::probe_payload(wire::PROBE_UP)?;
         self.refresh(&probe, true).await?;
         Ok(self.snapshot())
     }
 
     pub async fn monitor(self: Arc<Self>) {
-        let probe = match probe_payload() {
+        let probe = match crate::probe_payload(wire::PROBE_UP) {
             Ok(probe) => probe,
             Err(error) => {
                 self.disconnect(&mut *self.state.lock().await, &error);
@@ -296,10 +296,4 @@ impl Link {
 
 fn rate(started: Instant) -> u64 {
     (wire::PROBE as f64 / started.elapsed().as_secs_f64().max(1e-9)) as u64
-}
-
-fn probe_payload() -> io::Result<Vec<u8>> {
-    let mut probe = vec![wire::PROBE_UP; wire::PROBE + 1];
-    std::fs::File::open("/dev/urandom")?.read_exact(&mut probe[1..])?;
-    Ok(probe)
 }

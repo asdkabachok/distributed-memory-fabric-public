@@ -7,11 +7,16 @@ edition.workspace = true
 anyhow.workspace = true
 mdns-sd.workspace = true
 memmap2.workspace = true
+getrandom.workspace = true
 rustls-pemfile.workspace = true
 serde.workspace = true
 tokio.workspace = true
 tokio-rustls.workspace = true
 dmf-protocol.workspace = true
 
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_System_Memory", "Win32_System_Threading"] }
+
 [dev-dependencies]
+rcgen = "0.14"
 tempfile = "3"

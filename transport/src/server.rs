@@ -1,6 +1,6 @@
 use std::{
     collections::HashMap,
-    io::{self, Read},
+    io,
     sync::{Arc, Mutex},
     time::Duration,
 };
@@ -52,10 +52,9 @@ impl Provider {
     pub fn new(pages: usize) -> io::Result<Self> {
         let bytes = pages.checked_mul(wire::PAGE).ok_or_else(wire::invalid)?;
         let mut ram = MmapMut::map_anon(bytes.max(wire::PAGE))?;
-        ram.lock()?;
+        lock_ram(&mut ram)?;
         ram.fill(0);
-        let mut probe = vec![0; wire::PROBE + 1];
-        std::fs::File::open("/dev/urandom")?.read_exact(&mut probe[1..])?;
+        let probe = crate::probe_payload(wire::OK)?;
         Ok(Self {
             arena: Mutex::new(Arena {
                 ram,
@@ -114,6 +113,40 @@ impl Provider {
             timeout(Duration::from_secs(5), wire::send(&mut stream, &reply)).await??;
         }
     }
+}
+
+#[cfg(unix)]
+fn lock_ram(ram: &mut MmapMut) -> io::Result<()> {
+    ram.lock()
+}
+
+#[cfg(windows)]
+fn lock_ram(ram: &mut MmapMut) -> io::Result<()> {
+    use windows_sys::Win32::System::{
+        Memory::VirtualLock,
+        Threading::{GetCurrentProcess, GetProcessWorkingSetSize, SetProcessWorkingSetSize},
+    };
+
+    // SAFETY: the mapping is writable and stays alive for both lock attempts.
+    let lock = || unsafe { VirtualLock(ram.as_ptr().cast(), ram.len()) } != 0;
+    if lock() {
+        return Ok(());
+    }
+    let (mut minimum, mut maximum) = (0, 0);
+    // SAFETY: the pseudo handle is valid and the output pointers are writable.
+    let process = unsafe { GetCurrentProcess() };
+    if unsafe { GetProcessWorkingSetSize(process, &mut minimum, &mut maximum) } == 0 {
+        return Err(io::Error::last_os_error());
+    }
+    let minimum = minimum
+        .checked_add(ram.len())
+        .and_then(|size| size.checked_add(1024 * 1024))
+        .ok_or_else(wire::invalid)?;
+    // SAFETY: only the current process is affected.
+    if unsafe { SetProcessWorkingSetSize(process, minimum, maximum.max(minimum)) } == 0 || !lock() {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(())
 }
 
 impl Lease<'_> {

@@ -1,0 +1,13 @@
+name = "win.dmf.test"
+listen = "127.0.0.1:7443"
+provider_mib = 1
+reserve_mib = 512
+
+# Paths are relative to the directory where dmf.exe is launched.
+ca = 'pki\win.dmf.test\ca.pem'
+cert = 'pki\win.dmf.test\node.pem'
+key = 'pki\win.dmf.test\node.key'
+status_socket = '\\.\pipe\dmf-status'
+
+[peers]
+# "linux.dmf.test" = ["192.168.10.11:7443"]

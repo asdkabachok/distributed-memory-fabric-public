@@ -1,0 +1,24 @@
+name: Rust CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable --no-self-update
+      - run: cargo +stable fmt --all -- --check
+      - run: cargo +stable test --workspace --locked
+      - run: cargo +stable build --release --locked --bin dmf
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: dmf-windows-x64
+          path: target/release/dmf.exe
+          if-no-files-found: error

@@ -6,17 +6,24 @@ edition.workspace = true
 [dependencies]
 anyhow.workspace = true
 clap.workspace = true
-libc.workspace = true
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+getrandom.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
 toml.workspace = true
 dmf-transport.workspace = true
+dmf-protocol.workspace = true
+tokio-rustls.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc.workspace = true
 dmf-allocator.workspace = true
 dmf-nbd.workspace = true
-dmf-protocol.workspace = true
 memmap2.workspace = true
-tokio-rustls.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_Security_Authorization", "Win32_System_SystemInformation"] }
 
 [[bin]]
 name = "dmf"

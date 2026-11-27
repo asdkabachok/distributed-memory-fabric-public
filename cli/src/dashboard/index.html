@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Distributed Memory Fabric</title>
+  <link rel="stylesheet" href="app.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="#overview"><span aria-hidden="true">◈</span> DMF</a>
+    <nav aria-label="Workspaces">
+      <a href="#overview" aria-current="location">Overview</a>
+      <a href="#peers">Peers</a>
+      <a href="#export">Export</a>
+    </nav>
+    <div id="connection" class="state" role="status">Connecting</div>
+  </header>
+  <main>
+    <section id="overview" aria-labelledby="title">
+      <div class="intro">
+        <div>
+          <h1 id="title">Distributed<br>Memory Fabric<span>.</span></h1>
+          <p id="node" class="mono">Waiting for node status</p>
+        </div>
+        <div class="controls">
+          <button id="refresh" type="button">Refresh now</button>
+          <button id="pause" type="button">Pause auto-refresh</button>
+        </div>
+      </div>
+      <div class="overview-grid">
+        <article class="tile accent">
+          <h2>Provider memory</h2>
+          <p class="value" id="memory">—</p>
+          <progress id="memory-used" max="1" value="0" aria-label="Provider memory used"></progress>
+          <p class="detail mono" id="memory-detail">—</p>
+        </article>
+        <article class="tile">
+          <h2>Peers online</h2>
+          <p class="value" id="online">—</p>
+          <p class="detail" id="peer-detail">—</p>
+        </article>
+        <article class="tile">
+          <h2>Node endpoint</h2>
+          <p class="endpoint mono" id="listen">—</p>
+          <p class="detail" id="updated">—</p>
+        </article>
+      </div>
+    </section>
+    <section id="peers" class="tile section" aria-labelledby="peer-title">
+      <div class="section-heading">
+        <h2 id="peer-title">Peer links</h2>
+        <label>Show <select id="filter"><option value="all">All peers</option><option value="online">Online</option><option value="offline">Offline</option></select></label>
+      </div>
+      <p class="detail" id="peer-empty">Waiting for node status.</p>
+      <div class="scroll">
+        <table id="peer-table" hidden>
+          <thead><tr><th scope="col">Node</th><th scope="col">State</th><th scope="col">RTT</th><th scope="col">Upload</th><th scope="col">Download</th><th scope="col">Free RAM</th><th scope="col">Errors</th></tr></thead>
+          <tbody id="peer-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section id="export" class="tile section" aria-labelledby="export-title">
+      <h2 id="export-title">NBD export</h2>
+      <p class="detail" id="export-empty">Waiting for node status.</p>
+      <dl class="metrics" id="export-metrics" hidden></dl>
+    </section>
+  </main>
+</body>
+</html>

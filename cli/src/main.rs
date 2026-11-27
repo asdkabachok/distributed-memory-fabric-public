@@ -1,10 +1,19 @@
 mod bench;
+mod dashboard;
+#[cfg(target_os = "linux")]
+mod linux;
+#[cfg(windows)]
+mod windows;
+
+#[cfg(target_os = "linux")]
+use linux as platform;
+#[cfg(windows)]
+use windows as platform;
 
 use std::{
     collections::BTreeMap,
     fs, io,
     net::{Ipv4Addr, SocketAddr},
-    os::unix::fs::MetadataExt,
     path::{Path, PathBuf},
     sync::Arc,
     time::Duration,
@@ -12,19 +21,16 @@ use std::{
 
 use anyhow::{Context, Result, bail, ensure};
 use clap::{Parser, Subcommand};
-use dmf_allocator::Pool;
 use dmf_protocol::PAGE;
 use dmf_transport::{Discovery, Link, Provider};
 use serde::Deserialize;
 use serde_json::json;
-use tokio::{
-    io::{AsyncReadExt, AsyncWriteExt},
-    net::{TcpListener, UnixListener, UnixStream},
-    time::timeout,
-};
+#[cfg(target_os = "linux")]
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::{net::TcpListener, time::timeout};
 
 #[derive(Parser)]
-#[command(version, about = "Distributed Memory Fabric for Linux")]
+#[command(version, about = "Distributed Memory Fabric")]
 struct Args {
     #[command(subcommand)]
     command: Command,
@@ -42,15 +48,24 @@ enum Command {
         #[arg(long)]
         socket: PathBuf,
     },
+    /// Open a local dashboard for this node.
+    Dashboard {
+        #[arg(long)]
+        socket: PathBuf,
+        #[arg(long, default_value_t = 8765)]
+        port: u16,
+    },
+    #[cfg(target_os = "linux")]
     /// Attach a whole, unused Linux NBD block device. Runs in the foreground.
     Attach {
         #[arg(long)]
         socket: PathBuf,
         device: PathBuf,
     },
+    #[cfg(target_os = "linux")]
     /// Detach a Linux NBD block device after swapoff.
     Detach { device: PathBuf },
-    /// Measure a peer or benchmark a disposable local block target.
+    /// Measure a peer or run an available block benchmark.
     #[command(subcommand)]
     Bench(bench::Command),
 }
@@ -71,7 +86,8 @@ struct Config {
     #[serde(default)]
     peers: BTreeMap<String, Vec<SocketAddr>>,
     mdns: Option<Mdns>,
-    export: Option<Export>,
+    #[cfg(target_os = "linux")]
+    export: Option<platform::Export>,
 }
 
 fn peer_timeout() -> u64 {
@@ -83,21 +99,6 @@ fn peer_timeout() -> u64 {
 struct Mdns {
     interface: String,
     addresses: Vec<Ipv4Addr>,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Export {
-    socket: PathBuf,
-    shadow: PathBuf,
-    size_mib: u64,
-    local_mib: u64,
-    #[serde(default = "network_budget")]
-    network_budget_ms: u64,
-}
-
-fn network_budget() -> u64 {
-    1000
 }
 
 impl Config {
@@ -135,86 +136,35 @@ impl Config {
     }
 }
 
-struct SocketPath {
-    path: PathBuf,
-    device: u64,
-    inode: u64,
-}
-
-impl SocketPath {
-    fn bind(path: &Path) -> io::Result<(UnixListener, Self)> {
-        let parent = path
-            .parent()
-            .filter(|p| !p.as_os_str().is_empty())
-            .unwrap_or(Path::new("."));
-        let meta = fs::metadata(parent)?;
-        // SAFETY: geteuid takes no arguments.
-        if meta.uid() != unsafe { libc::geteuid() } || meta.mode() & 0o077 != 0 {
-            return Err(io::Error::new(
-                io::ErrorKind::PermissionDenied,
-                "Unix socket parent must be private and owned by the service user",
-            ));
-        }
-        let listener = UnixListener::bind(path)?;
-        let meta = fs::symlink_metadata(path)?;
-        Ok((
-            listener,
-            Self {
-                path: path.into(),
-                device: meta.dev(),
-                inode: meta.ino(),
-            },
-        ))
-    }
-}
-
-impl Drop for SocketPath {
-    fn drop(&mut self) {
-        if fs::symlink_metadata(&self.path)
-            .is_ok_and(|m| m.dev() == self.device && m.ino() == self.inode)
-        {
-            let _ = fs::remove_file(&self.path);
-        }
-    }
-}
-
 fn bytes(mib: u64) -> Result<u64> {
     mib.checked_mul(1024 * 1024).context("MiB value overflow")
 }
 
-fn check_ram(mib: u64) -> Result<()> {
-    let meminfo = fs::read_to_string("/proc/meminfo")?;
-    let available_kib = meminfo
-        .lines()
-        .find_map(|line| {
-            line.strip_prefix("MemAvailable:")?
-                .split_whitespace()
-                .next()?
-                .parse::<u64>()
-                .ok()
-        })
-        .context("MemAvailable missing from /proc/meminfo")?;
-    ensure!(
-        bytes(mib)? / 1024 <= available_kib,
-        "RAM budgets plus reserve exceed MemAvailable"
-    );
-    Ok(())
-}
-
 async fn serve(config: Config) -> Result<()> {
+    #[cfg(target_os = "linux")]
+    let local_mib = config.export.as_ref().map_or(0, |export| export.local_mib);
+    #[cfg(windows)]
+    let local_mib = 0;
     let requested = config
         .provider_mib
         .checked_add(config.reserve_mib)
-        .and_then(|sum| sum.checked_add(config.export.as_ref().map_or(0, |exp| exp.local_mib)))
+        .and_then(|sum| sum.checked_add(local_mib))
         .context("RAM budget overflow")?;
-    check_ram(requested)?;
+    ensure!(
+        bytes(requested)? <= platform::available_ram()?,
+        "RAM budgets plus reserve exceed available physical memory"
+    );
     let (connector, acceptor) = config.tls()?;
     let provider = Arc::new(
-        Provider::new((bytes(config.provider_mib)? / PAGE as u64).try_into()?)
-            .context("reserve and mlock provider RAM (check LimitMEMLOCK)")?,
+        Provider::new((bytes(config.provider_mib)? / PAGE as u64).try_into()?).context(
+            "reserve and lock provider RAM (check the system working-set or memlock limit)",
+        )?,
     );
     let tcp = TcpListener::bind(config.listen).await?;
-    let (status_listener, _status_path) = SocketPath::bind(&config.status_socket)?;
+    #[cfg(target_os = "linux")]
+    let (status_listener, _status_path) = platform::SocketPath::bind(&config.status_socket)?;
+    #[cfg(windows)]
+    let mut status_listener = platform::status_listener(&config.status_socket)?;
     let discovery = config
         .mdns
         .as_ref()
@@ -237,28 +187,9 @@ async fn serve(config: Config) -> Result<()> {
             Duration::from_millis(config.peer_timeout_ms),
         )?);
     }
-    let (nbd, nbd_path, counters) = if let Some(export) = config.export {
-        ensure!(
-            (1..=5000).contains(&export.network_budget_ms),
-            "network_budget_ms must be 1..=5000"
-        );
-        let (listener, path) = SocketPath::bind(&export.socket)?;
-        let pool = Pool::new(
-            bytes(export.size_mib)?,
-            (bytes(export.local_mib)? / PAGE as u64).try_into()?,
-            links.clone(),
-            &export.shadow,
-            Duration::from_millis(export.network_budget_ms),
-        )
-        .context("prepare locked RAM and preallocated O_DIRECT backup")?;
-        let counters = pool.counters();
-        (Some((listener, pool)), Some(path), Some(counters))
-    } else {
-        (None, None, None)
-    };
-    let _nbd_path = nbd_path;
-
     let mut tasks = tokio::task::JoinSet::new();
+    #[cfg(target_os = "linux")]
+    let (_nbd_path, counters) = platform::start_export(config.export, &links, &mut tasks)?;
     for link in &links {
         let link = link.clone();
         tasks.spawn(async move {
@@ -267,31 +198,42 @@ async fn serve(config: Config) -> Result<()> {
         });
     }
     tasks.spawn(provider.clone().listen(tcp, acceptor));
-    if let Some((listener, pool)) = nbd {
-        tasks.spawn(dmf_nbd::serve(listener, pool));
-    }
+
     tasks.spawn(async move {
         loop {
+            #[cfg(target_os = "linux")]
             let (mut client, _) = status_listener.accept().await?;
+            #[cfg(windows)]
+            status_listener.connect().await?;
+            #[cfg(target_os = "linux")]
+            let export = counters.as_ref().map(|counters| counters.report());
+            #[cfg(windows)]
+            let export = serde_json::Value::Null;
             let status = json!({
                 "node": config.name, "listen": config.listen,
                 "provider": provider.capacity(),
                 "peers": links.iter().map(|link| link.snapshot()).collect::<Vec<_>>(),
-                "export": counters.as_ref().map(|counters| counters.report()),
+                "export": export,
             });
+            #[cfg(target_os = "linux")]
             let _ = timeout(
                 Duration::from_secs(1),
                 client.write_all(status.to_string().as_bytes()),
             )
             .await;
+            #[cfg(windows)]
+            platform::send_status(&mut status_listener, status.to_string().as_bytes()).await?;
         }
     });
 
     eprintln!("DMF ready");
-    let mut term = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
+    #[cfg(target_os = "linux")]
+    let terminate = platform::terminate();
+    #[cfg(windows)]
+    let terminate = std::future::pending::<io::Result<()>>();
     tokio::select! {
-        _ = tokio::signal::ctrl_c() => Ok(()),
-        _ = term.recv() => Ok(()),
+        result = tokio::signal::ctrl_c() => Ok(result?),
+        result = terminate => Ok(result?),
         exited = tasks.join_next() => {
             exited.context("no services running")???;
             bail!("cluster service exited unexpectedly")
@@ -299,28 +241,41 @@ async fn serve(config: Config) -> Result<()> {
     }
 }
 
-async fn status(socket: &Path) -> Result<()> {
+async fn read_status(socket: &Path) -> Result<serde_json::Value> {
+    #[cfg(target_os = "linux")]
     let bytes = timeout(Duration::from_secs(3), async {
-        let mut stream = UnixStream::connect(socket).await?.take(256 * 1024);
+        let mut stream = platform::status_stream(socket).await?.take(256 * 1024);
         let mut bytes = Vec::new();
         stream.read_to_end(&mut bytes).await?;
         Ok::<_, io::Error>(bytes)
     })
     .await??;
-    let value: serde_json::Value = serde_json::from_slice(&bytes)?;
+    #[cfg(windows)]
+    let bytes = timeout(Duration::from_secs(3), platform::read_status(socket)).await??;
+    Ok(serde_json::from_slice(&bytes)?)
+}
+
+async fn status(socket: &Path) -> Result<()> {
+    let value = read_status(socket).await?;
     println!("{}", serde_json::to_string_pretty(&value)?);
     Ok(())
 }
 
 fn main() -> Result<()> {
+    #[cfg(target_os = "linux")]
     // SAFETY: set the file-creation mask once before starting any threads.
-    unsafe { libc::umask(0o077) };
+    unsafe {
+        libc::umask(0o077)
+    };
     let args = Args::parse();
     match args.command {
+        #[cfg(target_os = "linux")]
         Command::Attach { socket, device } => {
             dmf_nbd::attach(&socket, &device).context("NBD attach")
         }
+        #[cfg(target_os = "linux")]
         Command::Detach { device } => dmf_nbd::detach(&device).context("NBD detach"),
+        #[cfg(target_os = "linux")]
         Command::Bench(bench::Command::Block(args)) => bench::block(args),
         command => {
             let runtime = tokio::runtime::Builder::new_multi_thread()
@@ -333,6 +288,8 @@ fn main() -> Result<()> {
                     Command::Serve { config } => serve(Config::load(&config)?).await,
                     Command::Status { socket } => status(&socket).await,
                     Command::Bench(bench::Command::Link(args)) => bench::link(args).await,
+                    Command::Dashboard { socket, port } => dashboard::run(socket, port).await,
+                    #[cfg(target_os = "linux")]
                     _ => unreachable!(),
                 }
             })
