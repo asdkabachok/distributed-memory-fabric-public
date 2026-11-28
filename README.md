@@ -5,7 +5,7 @@ MVP на Rust/Tokio для 64-битных Linux и Windows с 4 КиБ стра
 - [Архитектура и гарантии](docs/architecture.md)
 - [Развёртывание на четырёх ПК](docs/deploy.md)
 - [Методика и результаты замеров](docs/benchmarks.md)
-- [Правила участия](CONTRIBUTING.md) · [Сообщения о безопасности](SECURITY.md) · [Apache-2.0](LICENSE)
+- [Правила участия](CONTRIBUTING.md) · [Сообщения о безопасности](SECURITY.md) · [MIT](LICENSE)
 
 ## v0.2.0 Performance Update
 

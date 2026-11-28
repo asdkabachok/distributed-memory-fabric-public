@@ -1,6 +1,6 @@
 # Contributing
 
-Open a draft pull request from a topic branch and explain any effects on compatibility, ordering, or recovery. Contributions are licensed under [Apache-2.0](LICENSE).
+Open a draft pull request from a topic branch and explain any effects on compatibility, ordering, or recovery. Contributions are licensed under [MIT](LICENSE).
 
 Run these checks from the workspace root.
 
