@@ -6,6 +6,10 @@ umask 077
 export PATH=/tools:/bin
 busybox mount -t proc proc /proc
 busybox grep -qw dmf_lab=1 /proc/cmdline || exit 1
+topology=
+for arg in $(busybox cat /proc/cmdline); do
+    case "$arg" in dmf_perf=*) topology=${arg#*=} ;; esac
+done
 trap 'code=$?; [ "$code" = 0 ] || { busybox cat /run/a/log; busybox dmesg | busybox tail -25; }; echo "DMF_VM_EXIT=$code"; busybox poweroff -f' EXIT
 set -x
 busybox --install -s /bin
@@ -76,11 +80,15 @@ CONF
         [ "$peer" != "$node" ] || continue
         if [ "$peer_lan" = "$lan" ]; then
             # No seed, this edge becomes available only through mDNS.
-            echo "\"$peer.dmf.test\" = []" >>"$cfg"
+            if [ "$node" != a ] || [ "$topology" != wan ]; then
+                echo "\"$peer.dmf.test\" = []" >>"$cfg"
+            fi
         else
             /tools/ip netns exec "$node" wg set wg0 peer "$(cat "/lab/$peer/wg.pub")" \
                 allowed-ips "10.44.0.$peer_idx/32" endpoint "192.168.$peer_lan.$((peer_idx + 10)):51820"
-            echo "\"$peer.dmf.test\" = [\"10.44.0.$peer_idx:7443\"]" >>"$cfg"
+            if [ "$node" != a ] || [ -z "$topology" ] || { [ "$topology" = wan ] && [ "$peer" = c ]; }; then
+                echo "\"$peer.dmf.test\" = [\"10.44.0.$peer_idx:7443\"]" >>"$cfg"
+            fi
         fi
     done
     if [ "$node" = a ]; then
@@ -101,7 +109,9 @@ status() { dmf status --socket "/run/$1/status"; }
 peers_ready() {
     for node in a b c d; do
         status "$node" >"/run/$node/status.json" 2>/dev/null || return 1
-        [ "$(grep -c '"generation": [0-9]' "/run/$node/status.json")" = 3 ] || return 1
+        expected=3
+        if [ "$node" = a ] && [ -n "$topology" ]; then expected=1; fi
+        [ "$(grep -c '"generation": [0-9]' "/run/$node/status.json")" = "$expected" ] || return 1
     done
 }
 for i in $(seq 1 50); do
@@ -114,15 +124,22 @@ for node in a b c d; do
     status "$node"
 done
 peers_ready
-grep -q '192.168.1.12:7443' /run/a/status.json
-grep -q '192.168.2.14:7443' /run/c/status.json
-grep -q '10.44.0.3:7443' /run/a/status.json
-grep -q '10.44.0.4:7443' /run/a/status.json
-/tools/ip netns exec a wg show
-echo 'BENCH_LINK_WAN'
-/tools/ip netns exec a dmf bench link --config /lab/a/node.toml --peer c.dmf.test --endpoint 10.44.0.3:7443 --operations 64
-echo 'BENCH_LINK_LAN'
-/tools/ip netns exec a dmf bench link --config /lab/a/node.toml --peer b.dmf.test --endpoint 192.168.1.12:7443 --operations 256
+case "$topology" in
+    lan) grep -q '192.168.1.12:7443' /run/a/status.json ;;
+    wan) grep -q '10.44.0.3:7443' /run/a/status.json ;;
+    "")
+        grep -q '192.168.1.12:7443' /run/a/status.json
+        grep -q '192.168.2.14:7443' /run/c/status.json
+        grep -q '10.44.0.3:7443' /run/a/status.json
+        grep -q '10.44.0.4:7443' /run/a/status.json
+        /tools/ip netns exec a wg show
+        echo 'BENCH_LINK_WAN'
+        /tools/ip netns exec a dmf bench link --config /lab/a/node.toml --peer c.dmf.test --endpoint 10.44.0.3:7443 --operations 64
+        echo 'BENCH_LINK_LAN'
+        /tools/ip netns exec a dmf bench link --config /lab/a/node.toml --peer b.dmf.test --endpoint 192.168.1.12:7443 --operations 256
+        ;;
+    *) exit 2 ;;
+esac
 
 dmf attach --socket /run/a/nbd /dev/nbd0 &
 attached=$!
@@ -131,6 +148,32 @@ for i in $(seq 1 10); do
     sleep 1
 done
 test "$(cat /sys/block/nbd0/size)" = 131072
+
+if [ -n "$topology" ]; then
+    # Benchmarks issue identical real NBD I/O on each guest. Swap remains disabled.
+    dmf --version
+    set +x
+    for run in 1 2 3; do
+        for block in 4 128; do
+            echo "PERF_BEFORE $topology $run $block"
+            status a
+            echo "PERF_BLOCK $topology $run $block"
+            dmf bench block --scratch-device /dev/nbd0 --mib 4 --block-kib "$block"
+            echo "PERF_AFTER $topology $run $block"
+            status a
+            for node in a b c d; do
+                printf 'PERF_RAM %s %s %s %s ' "$topology" "$run" "$block" "$node"
+                awk '/^VmRSS:/ { rss=$2 } /^VmHWM:/ { hwm=$2 } /^VmLck:/ { locked=$2 }
+                    END { if (rss == "" || hwm == "" || locked == "") exit 1
+                          printf "%s %s %s\n", rss, hwm, locked }' "/proc/$(cat "/run/$node/pid")/status"
+            done
+        done
+    done
+    dmf detach /dev/nbd0
+    wait "$attached"
+    echo 'DMF_VM_PASS'
+    exit 0
+fi
 
 echo lz4 >/sys/block/zram0/comp_algorithm
 echo 67108864 >/sys/block/zram0/disksize

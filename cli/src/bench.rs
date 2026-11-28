@@ -42,11 +42,13 @@ struct Sample {
     p50_us: f64,
     p95_us: f64,
     p99_us: f64,
+    iops: f64,
     mib_per_sec: f64,
 }
 
 fn sample(mut times: Vec<Duration>, block: usize) -> Sample {
     let elapsed: Duration = times.iter().sum();
+    let iops = times.len() as f64 / elapsed.as_secs_f64();
     times.sort_unstable();
     let quantile = |p: usize| {
         let index = (times.len() * p).div_ceil(100) - 1;
@@ -57,7 +59,8 @@ fn sample(mut times: Vec<Duration>, block: usize) -> Sample {
         p50_us: quantile(50),
         p95_us: quantile(95),
         p99_us: quantile(99),
-        mib_per_sec: (times.len() * block) as f64 / elapsed.as_secs_f64() / (1024.0 * 1024.0),
+        iops,
+        mib_per_sec: iops * block as f64 / (1024.0 * 1024.0),
     }
 }
 

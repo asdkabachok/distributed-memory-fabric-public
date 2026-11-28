@@ -285,13 +285,15 @@ dependencies = [
 
 [[package]]
 name = "dmf-allocator"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "dmf-protocol",
  "dmf-scheduler",
  "dmf-transport",
+ "futures-util",
  "libc",
  "memmap2",
+ "rcgen",
  "serde",
  "tempfile",
  "tokio",
@@ -299,7 +301,7 @@ dependencies = [
 
 [[package]]
 name = "dmf-cli"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -321,17 +323,18 @@ dependencies = [
 
 [[package]]
 name = "dmf-nbd"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "dmf-allocator",
  "dmf-protocol",
  "libc",
+ "tempfile",
  "tokio",
 ]
 
 [[package]]
 name = "dmf-protocol"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "lz4_flex",
  "tokio",
@@ -339,14 +342,15 @@ dependencies = [
 
 [[package]]
 name = "dmf-scheduler"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
+ "dmf-protocol",
  "dmf-transport",
 ]
 
 [[package]]
 name = "dmf-transport"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "dmf-protocol",

@@ -1,34 +1,44 @@
 use std::{
     fs::{self, File},
-    io::BufReader,
+    io::{self, BufReader},
     path::Path,
-    sync::Arc,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, AtomicU8, Ordering::SeqCst},
+    },
     time::Duration,
 };
 
-use dmf_protocol::PAGE;
+use dmf_protocol::{self as wire, PAGE, batch};
 use dmf_transport::{Link, Provider, configs};
 use rcgen::{
     BasicConstraints, CertificateParams, ExtendedKeyUsagePurpose, IsCa, Issuer, KeyPair,
     KeyUsagePurpose,
 };
 use tokio::{
-    net::TcpListener,
+    io::{AsyncReadExt, AsyncWriteExt},
+    net::{TcpListener, TcpStream},
+    sync::Notify,
+    task::JoinSet,
     time::{sleep, timeout},
 };
 use tokio_rustls::{
     TlsAcceptor, TlsConnector,
-    rustls::{ClientConfig, RootCertStore},
+    rustls::{ClientConfig, RootCertStore, ServerConfig},
 };
 
 fn tls(root: &Path, name: &str) -> (TlsConnector, TlsAcceptor) {
-    let (client, server) = configs(
+    let (client, server) = tls_configs(root, name);
+    (client.into(), server.into())
+}
+
+fn tls_configs(root: &Path, name: &str) -> (Arc<ClientConfig>, Arc<ServerConfig>) {
+    configs(
         &root.join("ca.pem"),
         &root.join(name).join("node.pem"),
         &root.join(name).join("node.key"),
     )
-    .unwrap();
-    (client.into(), server.into())
+    .unwrap()
 }
 
 fn write_pki(root: &Path, names: &[&str]) {
@@ -143,4 +153,211 @@ async fn mutually_authenticated_nodes_exchange_and_reclaim_ram() {
     b_monitor.abort();
     a_task.abort();
     b_task.abort();
+}
+
+#[tokio::test]
+async fn partial_batches_and_concurrent_operations_work_with_both_alpn_versions() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    write_pki(root, &["a.dmf.test", "b.dmf.test"]);
+    let (client, _) = tls(root, "a.dmf.test");
+
+    for version in [1, 2] {
+        let (_, mut server) = tls_configs(root, "b.dmf.test");
+        if version == 1 {
+            Arc::make_mut(&mut server).alpn_protocols = vec![wire::ALPN.to_vec()];
+        }
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let link = Link::new(
+            "b.dmf.test".into(),
+            vec![listener.local_addr().unwrap()],
+            None,
+            client.clone(),
+            Duration::from_secs(1),
+        )
+        .unwrap();
+        let provider = Arc::new(Provider::new(2).unwrap());
+        let task = tokio::spawn(provider.clone().listen(listener, server.into()));
+        let snapshot = link.sample().await.unwrap();
+        let generation = snapshot.generation.unwrap();
+        assert_eq!(snapshot.protocol_version, Some(version));
+
+        let first = [0x11; PAGE];
+        let second = [0x22; PAGE];
+        let third = [0x33; PAGE];
+        assert_eq!(
+            link.put_batch(generation, &[(10, &first), (20, &second), (30, &third)])
+                .await,
+            Some(vec![true, true, false])
+        );
+        assert_eq!(
+            link.put_batch(generation, &[(30, &first), (10, &third)])
+                .await,
+            Some(vec![false, true])
+        );
+        let (left, right) = tokio::join!(
+            link.get_batch(generation, &[30, 10]),
+            link.get_batch(generation, &[20, 10]),
+        );
+        assert_eq!(left, Some(vec![None, Some(third)]));
+        assert_eq!(right, Some(vec![Some(second), Some(third)]));
+        assert_eq!(provider.capacity().free_pages, 0);
+
+        link.free_batch(generation, &[10, 31]).await;
+        assert_eq!(provider.capacity().free_pages, 1);
+        assert_eq!(
+            link.get_batch(generation, &[10, 20]).await,
+            Some(vec![None, Some(second)])
+        );
+        assert_eq!(
+            link.put_batch(generation, &[(30, &third), (30, &second)])
+                .await,
+            None
+        );
+        assert_eq!(link.snapshot().generation, Some(generation));
+        task.abort();
+    }
+}
+
+#[derive(Default)]
+struct Faults {
+    block_probe: AtomicBool,
+    probe_started: Notify,
+    continue_probe: Notify,
+    data_mode: AtomicU8,
+    data_started: Notify,
+    continue_data: Notify,
+}
+
+async fn serve_faults(
+    connection: TcpStream,
+    acceptor: TlsAcceptor,
+    faults: Arc<Faults>,
+) -> io::Result<()> {
+    let mut stream = acceptor.accept(connection).await?;
+    while let Ok(request) = wire::recv(&mut stream).await {
+        let response = match request[0] {
+            wire::PING => {
+                let mut response = vec![wire::OK];
+                response.extend_from_slice(&2u64.to_be_bytes());
+                response.extend_from_slice(&2u64.to_be_bytes());
+                response
+            }
+            wire::PROBE_DOWN => {
+                if faults.block_probe.swap(false, SeqCst) {
+                    faults.probe_started.notify_one();
+                    faults.continue_probe.notified().await;
+                }
+                vec![wire::OK; wire::PROBE + 1]
+            }
+            wire::PROBE_UP => vec![wire::OK],
+            batch::GET_BATCH => match faults.data_mode.swap(0, SeqCst) {
+                1 => {
+                    stream.write_u32(3).await?;
+                    stream.write_all(&[2]).await?;
+                    stream.flush().await?;
+                    faults.data_started.notify_one();
+                    // Leave a PARTIAL frame on the wire until the caller drops the TLS stream.
+                    stream.read_u8().await?;
+                    return Err(wire::invalid());
+                }
+                2 => vec![2, wire::MISSING],
+                3 => {
+                    faults.data_started.notify_one();
+                    faults.continue_data.notified().await;
+                    batch::encode_get_reply(&[None, None])?
+                }
+                _ => batch::encode_get_reply(&[None, None])?,
+            },
+            _ => return Err(wire::invalid()),
+        };
+        wire::send(&mut stream, &response).await?;
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn probe_isolation_and_cancellations_preserve_data_alignment() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    write_pki(root, &["a.dmf.test", "b.dmf.test"]);
+    let (client, _) = tls(root, "a.dmf.test");
+    let (_, acceptor) = tls(root, "b.dmf.test");
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let link = Link::new(
+        "b.dmf.test".into(),
+        vec![listener.local_addr().unwrap()],
+        None,
+        client,
+        Duration::from_millis(600),
+    )
+    .unwrap();
+    let faults = Arc::new(Faults::default());
+    let server_faults = faults.clone();
+    let server = tokio::spawn(async move {
+        let mut peers = JoinSet::new();
+        loop {
+            let (connection, _) = listener.accept().await.unwrap();
+            peers.spawn(serve_faults(
+                connection,
+                acceptor.clone(),
+                server_faults.clone(),
+            ));
+        }
+    });
+    let generation = link.sample().await.unwrap().generation.unwrap();
+
+    faults.block_probe.store(true, SeqCst);
+    let sample_link = link.clone();
+    let sampling = tokio::spawn(async move { sample_link.sample().await });
+    timeout(Duration::from_secs(1), faults.probe_started.notified())
+        .await
+        .unwrap();
+    assert_eq!(
+        link.get_batch(generation, &[1, 2]).await,
+        Some(vec![None, None])
+    );
+    faults.continue_probe.notify_one();
+    sampling.await.unwrap().unwrap();
+
+    faults.data_mode.store(3, SeqCst);
+    let active_link = link.clone();
+    let active = tokio::spawn(async move { active_link.get_batch(generation, &[1, 2]).await });
+    timeout(Duration::from_secs(1), faults.data_started.notified())
+        .await
+        .unwrap();
+    let queued_link = link.clone();
+    let queued = tokio::spawn(async move { queued_link.get_batch(generation, &[2, 3]).await });
+    sleep(Duration::from_millis(10)).await;
+    queued.abort();
+    assert!(queued.await.unwrap_err().is_cancelled());
+    assert_eq!(link.snapshot().generation, Some(generation));
+    faults.continue_data.notify_one();
+    assert_eq!(active.await.unwrap(), Some(vec![None, None]));
+
+    faults.data_mode.store(1, SeqCst);
+    let active_link = link.clone();
+    let active = tokio::spawn(async move { active_link.get_batch(generation, &[1, 2]).await });
+    timeout(Duration::from_secs(1), faults.data_started.notified())
+        .await
+        .unwrap();
+    active.abort();
+    assert!(active.await.unwrap_err().is_cancelled());
+    assert!(link.snapshot().generation.is_none());
+
+    let next = link.sample().await.unwrap().generation.unwrap();
+    assert!(next > generation);
+    assert_eq!(link.get_batch(generation, &[1, 2]).await, None);
+    assert_eq!(link.get_batch(next, &[1, 2]).await, Some(vec![None, None]));
+    faults.data_mode.store(2, SeqCst);
+    assert_eq!(link.get_batch(next, &[1, 2]).await, None);
+    assert!(link.snapshot().generation.is_none());
+
+    let third = link.sample().await.unwrap().generation.unwrap();
+    faults.data_mode.store(1, SeqCst);
+    assert_eq!(link.get_batch(third, &[1, 2]).await, None);
+    assert!(link.snapshot().generation.is_none());
+    assert!(link.snapshot().last_error.unwrap().contains("timed out"));
+
+    server.abort();
 }

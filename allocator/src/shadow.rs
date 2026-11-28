@@ -46,16 +46,11 @@ impl Shadow {
     }
 
     pub fn read(&self, offset: u64, output: &mut [u8]) -> io::Result<()> {
-        let mut aligned = MmapMut::map_anon(output.len())?;
-        self.0.read_exact_at(&mut aligned, offset)?;
-        output.copy_from_slice(&aligned);
-        Ok(())
+        self.0.read_exact_at(output, offset)
     }
 
     pub fn write(&self, offset: u64, input: &[u8], fua: bool) -> io::Result<()> {
-        let mut aligned = MmapMut::map_anon(input.len())?;
-        aligned.copy_from_slice(input);
-        self.0.write_all_at(&aligned, offset)?;
+        self.0.write_all_at(input, offset)?;
         if fua {
             self.flush()?;
         }
@@ -64,5 +59,10 @@ impl Shadow {
 
     pub fn flush(&self) -> io::Result<()> {
         self.0.sync_data()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn from_file(file: File) -> Self {
+        Self(file)
     }
 }

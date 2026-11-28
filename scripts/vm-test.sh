@@ -12,6 +12,11 @@ mkdir -p -- "$2"
 work=$(realpath -- "$2")
 [[ -z $(ls -A -- "$work") ]] || { echo "work directory must be empty" >&2; exit 2; }
 kernel_release=${DMF_KERNEL_RELEASE:-$(uname -r)}
+topology=${DMF_PERF_TOPOLOGY:-}
+case "$topology" in
+    ""|lan|wan) ;;
+    *) echo "DMF_PERF_TOPOLOGY must be lan or wan" >&2; exit 2 ;;
+esac
 wg=${DMF_WG:-$(command -v wg || true)}
 [[ -x $wg ]]
 dmf=${DMF_BINARY:-}
@@ -65,6 +70,6 @@ truncate -s 256M "$work/scratch.ext4"
 mkfs.ext4 -q -F "$work/scratch.ext4"
 timeout 300 qemu-system-x86_64 \
     -machine "accel=${DMF_ACCEL:-kvm}" -m 384 -smp 2 -nodefaults -display none -serial stdio -no-reboot \
-    -kernel "$kernel" -initrd "$work/initrd.gz" -append 'console=ttyS0 quiet panic=-1 dmf_lab=1 zswap.enabled=0' \
+    -kernel "$kernel" -initrd "$work/initrd.gz" -append "console=ttyS0 quiet panic=-1 dmf_lab=1 zswap.enabled=0 dmf_perf=$topology" \
     -drive "file=$work/scratch.ext4,format=raw,if=virtio,cache=none" | tee "$work/serial.log"
 rg -q '^DMF_VM_PASS' "$work/serial.log"

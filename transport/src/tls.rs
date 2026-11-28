@@ -26,7 +26,7 @@ pub fn configs(
     let mut client = ClientConfig::builder_with_protocol_versions(versions)
         .with_root_certificates(roots)
         .with_client_auth_cert(chain, private_key)?;
-    client.alpn_protocols = vec![dmf_protocol::ALPN.to_vec()];
+    client.alpn_protocols = vec![dmf_protocol::ALPN_V2.to_vec(), dmf_protocol::ALPN.to_vec()];
     server.alpn_protocols = client.alpn_protocols.clone();
     Ok((Arc::new(client), Arc::new(server)))
 }

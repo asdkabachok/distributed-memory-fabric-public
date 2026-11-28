@@ -2,9 +2,22 @@ use std::io::{self, ErrorKind};
 
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 
+pub mod batch;
+pub use batch::MAX_BATCH;
+
 pub const PAGE: usize = 4096;
 pub const PROBE: usize = 256 * 1024;
 pub const ALPN: &[u8] = b"dmf/1";
+pub const ALPN_V2: &[u8] = b"dmf/2";
+pub const MAX_FRAME: usize = PROBE + 1;
+
+pub fn negotiated_version(alpn: Option<&[u8]>) -> io::Result<u8> {
+    match alpn {
+        Some(ALPN) => Ok(1),
+        Some(ALPN_V2) => Ok(2),
+        _ => Err(invalid()),
+    }
+}
 pub const PING: u8 = 1;
 pub const PROBE_DOWN: u8 = 2;
 pub const PROBE_UP: u8 = 3;
@@ -20,17 +33,24 @@ pub fn invalid() -> io::Error {
 }
 
 pub async fn send(stream: &mut (impl AsyncWrite + Unpin), data: &[u8]) -> io::Result<()> {
-    if data.is_empty() || data.len() > PROBE + 1 {
+    if data.is_empty() || data.len() > MAX_FRAME {
         return Err(invalid());
     }
-    stream.write_u32(data.len() as u32).await?;
-    stream.write_all(data).await?;
+    if data.len() <= 64 {
+        let mut frame = [0; 68];
+        frame[..4].copy_from_slice(&(data.len() as u32).to_be_bytes());
+        frame[4..4 + data.len()].copy_from_slice(data);
+        stream.write_all(&frame[..4 + data.len()]).await?;
+    } else {
+        stream.write_u32(data.len() as u32).await?;
+        stream.write_all(data).await?;
+    }
     stream.flush().await
 }
 
 pub async fn recv(stream: &mut (impl AsyncRead + Unpin)) -> io::Result<Vec<u8>> {
     let length = stream.read_u32().await? as usize;
-    if !(1..=PROBE + 1).contains(&length) {
+    if !(1..=MAX_FRAME).contains(&length) {
         return Err(invalid());
     }
     let mut message = vec![0; length];
@@ -40,10 +60,12 @@ pub async fn recv(stream: &mut (impl AsyncRead + Unpin)) -> io::Result<Vec<u8>> 
 
 pub fn encode_page(page: &[u8], out: &mut Vec<u8>) {
     assert_eq!(page.len(), PAGE);
-    let compressed = lz4_flex::block::compress(page);
-    if compressed.len() < PAGE {
+    use lz4_flex::block::{compress_into, get_maximum_output_size};
+    let mut compressed = [0; get_maximum_output_size(PAGE)];
+    let length = compress_into(page, &mut compressed).expect("LZ4 maximum output size");
+    if length < PAGE {
         out.push(1);
-        out.extend_from_slice(&compressed);
+        out.extend_from_slice(&compressed[..length]);
     } else {
         out.push(0);
         out.extend_from_slice(page);

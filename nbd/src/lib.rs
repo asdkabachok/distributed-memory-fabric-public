@@ -1,5 +1,8 @@
 #![cfg(target_os = "linux")]
 
+#[cfg(test)]
+mod tests;
+
 use std::{
     fs::{File, OpenOptions},
     io::{self, ErrorKind, Read},
@@ -54,7 +57,13 @@ async fn transmit(mut socket: UnixStream, pool: &mut Pool) -> io::Result<()> {
         let length = u32::from_be_bytes(header[24..].try_into().unwrap()) as usize;
         let result = match command {
             DISC => return Ok(()), // protocol defines no reply
-            READ if flags == 0 => pool.read(offset, length).await.map(Some),
+            READ if flags == 0 => match pool
+                .validate(offset, length)
+                .and_then(|()| pool.buffer(length))
+            {
+                Ok(buffer) => pool.read_into(offset, buffer).await.map(Some),
+                Err(error) => Err(error),
+            },
             WRITE => {
                 if length > MAX_REQUEST {
                     return Err(io::Error::new(
@@ -62,14 +71,24 @@ async fn transmit(mut socket: UnixStream, pool: &mut Pool) -> io::Result<()> {
                         format!("NBD write too large: {length} bytes"),
                     ));
                 }
-                let mut input = vec![0; length];
-                socket.read_exact(&mut input).await?;
-                if flags & !FUA == 0 {
-                    pool.write(offset, input, flags & FUA != 0)
-                        .await
-                        .map(|()| None)
+                let buffer = if flags & !FUA == 0 {
+                    pool.validate(offset, length)
+                        .and_then(|()| pool.buffer(length))
                 } else {
                     Err(io::Error::from_raw_os_error(libc::EINVAL))
+                };
+                match buffer {
+                    Ok(mut input) => {
+                        // Do not publish anything from a truncated request.
+                        socket.read_exact(&mut input).await?;
+                        pool.write_buffer(offset, input, flags & FUA != 0)
+                            .await
+                            .map(|()| None)
+                    }
+                    Err(error) => {
+                        discard_payload(&mut socket, length).await?;
+                        Err(error)
+                    }
                 }
             }
             FLUSH if flags == 0 && offset == 0 && length == 0 => pool.flush().await.map(|()| None),
@@ -101,6 +120,16 @@ async fn transmit(mut socket: UnixStream, pool: &mut Pool) -> io::Result<()> {
             socket.write_all(&data).await?;
         }
     }
+}
+
+async fn discard_payload(socket: &mut UnixStream, mut remaining: usize) -> io::Result<()> {
+    let mut scratch = [0; PAGE];
+    while remaining != 0 {
+        let length = remaining.min(scratch.len());
+        socket.read_exact(&mut scratch[..length]).await?;
+        remaining -= length;
+    }
+    Ok(())
 }
 
 const SET_SOCK: libc::c_ulong = 0xab00;
