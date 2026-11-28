@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Use [GitHub private vulnerability reporting](https://github.com/asdkabachok/distributed-memory-fabric/security/advisories/new) if it is enabled. Otherwise, contact a repository maintainer privately. Include the affected commit or version, the deployment topology, the observed impact, and a minimal description. Redact private keys, authorization URLs, complete memory pages, and any data that could identify another person's system. Keep the report private while the maintainers investigate.
+Use [GitHub private vulnerability reporting](https://github.com/asdkabachok/distributed-memory-fabric-public/security/advisories/new) if it is enabled. Otherwise, contact a repository maintainer privately. Include the affected commit or version, the deployment topology, the observed impact, and a minimal description. Redact private keys, authorization URLs, complete memory pages, and any data that could identify another person's system. Keep the report private while the maintainers investigate.
 
 ## Deployment boundary
 
