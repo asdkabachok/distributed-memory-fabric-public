@@ -1,0 +1,1877 @@
+{
+  "stand": "Baseline: dmf-cli 0.1.1\nCandidate: dmf-cli 0.2.0\nHost kernel: 7.3.5-arch1-1\nGuest kernel image SHA256: 17e17e6d713b9c3ab492bb3088c7da485b866098077fee04e8ab30b17d375d68\nBaseline binary SHA256: 31ef82a3877150336620e645fdf8cab1db1c0d6dcee2fc7a5dec001ccb026e9a\nCandidate binary SHA256: 279a17779a9e6ae501a6a4b1403dc4ad89e71da9199e47fe3ee2380534b6c9cc\nAcceleration: kvm\nQEMU emulator version 11.1.3\nHost CPU: AMD Ryzen 5 3550H with Radeon Vega Mobile Gfx\nSOURCE         FSTYPE\n/dev/nvme0n1p3 ext4\n",
+  "trials": {
+    "lan": {
+      "baseline": [
+        {
+          "run": 1,
+          "block_kib": 4,
+          "measurements": {
+            "block_bytes": 4096,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 8148.23,
+            "order": "random",
+            "queue_depth": 1,
+            "read": {
+              "mib_per_sec": 9.699135084720865,
+              "operations": 1024,
+              "p50_us": 273.754,
+              "p95_us": 1050.189,
+              "p99_us": 3810.786,
+              "iops": 2482.9785816885415
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "mib_per_sec": 6.368393124881477,
+              "operations": 1024,
+              "p50_us": 574.568,
+              "p95_us": 1048.657,
+              "p99_us": 1601.924,
+              "iops": 1630.308639969658
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16200,
+              "peak_rss_kib": 16200,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15800,
+              "peak_rss_kib": 16088,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 15788,
+              "peak_rss_kib": 15788,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 15896,
+              "peak_rss_kib": 15896,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 768,
+            "shadow_reads": 0,
+            "local_writes": 256,
+            "remote_writes": 768,
+            "shadow_only_writes": 0,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 20638027,
+              "endpoint": "192.168.1.12:7443",
+              "errors": 1,
+              "generation": 1,
+              "last_error": "no discovered or configured address",
+              "name": "b.dmf.test",
+              "rtt_us": 465,
+              "upload_bytes_per_sec": 22006996
+            }
+          ]
+        },
+        {
+          "run": 1,
+          "block_kib": 128,
+          "measurements": {
+            "block_bytes": 131072,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 2559.9809999999998,
+            "order": "sequential",
+            "queue_depth": 1,
+            "read": {
+              "mib_per_sec": 26.858264212695104,
+              "operations": 32,
+              "p50_us": 4458.802000000001,
+              "p95_us": 6357.331,
+              "p99_us": 6887.315,
+              "iops": 214.86611370156083
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "mib_per_sec": 23.36697049628472,
+              "operations": 32,
+              "p50_us": 5205.311,
+              "p95_us": 6547.8589999999995,
+              "p99_us": 6596.31,
+              "iops": 186.93576397027775
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16200,
+              "peak_rss_kib": 16280,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15804,
+              "peak_rss_kib": 16088,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 15788,
+              "peak_rss_kib": 15788,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 15896,
+              "peak_rss_kib": 15896,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 768,
+            "shadow_reads": 0,
+            "local_writes": 256,
+            "remote_writes": 768,
+            "shadow_only_writes": 0,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 20638027,
+              "endpoint": "192.168.1.12:7443",
+              "errors": 1,
+              "generation": 1,
+              "last_error": "no discovered or configured address",
+              "name": "b.dmf.test",
+              "rtt_us": 465,
+              "upload_bytes_per_sec": 22006996
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "block_kib": 4,
+          "measurements": {
+            "block_bytes": 4096,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 2899.858,
+            "order": "random",
+            "queue_depth": 1,
+            "read": {
+              "mib_per_sec": 21.398923487565952,
+              "operations": 1024,
+              "p50_us": 205.145,
+              "p95_us": 297.05699999999996,
+              "p99_us": 316.383,
+              "iops": 5478.124412816884
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "mib_per_sec": 4.955873497086759,
+              "operations": 1024,
+              "p50_us": 363.772,
+              "p95_us": 1434.43,
+              "p99_us": 4906.481,
+              "iops": 1268.7036152542103
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16200,
+              "peak_rss_kib": 16280,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15804,
+              "peak_rss_kib": 16088,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 15788,
+              "peak_rss_kib": 15788,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 15896,
+              "peak_rss_kib": 15896,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 768,
+            "shadow_reads": 0,
+            "local_writes": 256,
+            "remote_writes": 768,
+            "shadow_only_writes": 0,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 20638027,
+              "endpoint": "192.168.1.12:7443",
+              "errors": 1,
+              "generation": 1,
+              "last_error": "no discovered or configured address",
+              "name": "b.dmf.test",
+              "rtt_us": 97,
+              "upload_bytes_per_sec": 22006996
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "block_kib": 128,
+          "measurements": {
+            "block_bytes": 131072,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 2832.993,
+            "order": "sequential",
+            "queue_depth": 1,
+            "read": {
+              "mib_per_sec": 26.27993223509234,
+              "operations": 32,
+              "p50_us": 4655.34,
+              "p95_us": 5755.312,
+              "p99_us": 6320.4130000000005,
+              "iops": 210.2394578807387
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "mib_per_sec": 24.87792774026767,
+              "operations": 32,
+              "p50_us": 5011.156999999999,
+              "p95_us": 5950.369,
+              "p99_us": 6206.719,
+              "iops": 199.02342192214135
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16200,
+              "peak_rss_kib": 16280,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15804,
+              "peak_rss_kib": 16088,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 15788,
+              "peak_rss_kib": 15788,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 15896,
+              "peak_rss_kib": 15896,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 768,
+            "shadow_reads": 0,
+            "local_writes": 256,
+            "remote_writes": 768,
+            "shadow_only_writes": 0,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 20638027,
+              "endpoint": "192.168.1.12:7443",
+              "errors": 1,
+              "generation": 1,
+              "last_error": "no discovered or configured address",
+              "name": "b.dmf.test",
+              "rtt_us": 97,
+              "upload_bytes_per_sec": 22006996
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "block_kib": 4,
+          "measurements": {
+            "block_bytes": 4096,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 2923.4719999999998,
+            "order": "random",
+            "queue_depth": 1,
+            "read": {
+              "mib_per_sec": 20.3602114355021,
+              "operations": 1024,
+              "p50_us": 215.044,
+              "p95_us": 319.45,
+              "p99_us": 375.905,
+              "iops": 5212.214127488538
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "mib_per_sec": 7.908093935329023,
+              "operations": 1024,
+              "p50_us": 438.302,
+              "p95_us": 956.2239999999999,
+              "p99_us": 1384.9470000000001,
+              "iops": 2024.47204744423
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16200,
+              "peak_rss_kib": 16280,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15804,
+              "peak_rss_kib": 16088,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 15788,
+              "peak_rss_kib": 15788,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 15896,
+              "peak_rss_kib": 15896,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 768,
+            "shadow_reads": 0,
+            "local_writes": 256,
+            "remote_writes": 768,
+            "shadow_only_writes": 0,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 20638027,
+              "endpoint": "192.168.1.12:7443",
+              "errors": 1,
+              "generation": 1,
+              "last_error": "no discovered or configured address",
+              "name": "b.dmf.test",
+              "rtt_us": 97,
+              "upload_bytes_per_sec": 22006996
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "block_kib": 128,
+          "measurements": {
+            "block_bytes": 131072,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 2689.3920000000003,
+            "order": "sequential",
+            "queue_depth": 1,
+            "read": {
+              "mib_per_sec": 28.07523016214063,
+              "operations": 32,
+              "p50_us": 4326.975,
+              "p95_us": 5752.367,
+              "p99_us": 5865.57,
+              "iops": 224.60184129712505
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "mib_per_sec": 22.830774226142633,
+              "operations": 32,
+              "p50_us": 5396.95,
+              "p95_us": 6740.991,
+              "p99_us": 9217.404999999999,
+              "iops": 182.64619380914107
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16204,
+              "peak_rss_kib": 16408,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15804,
+              "peak_rss_kib": 16088,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 15792,
+              "peak_rss_kib": 15792,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 15900,
+              "peak_rss_kib": 15900,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 768,
+            "shadow_reads": 0,
+            "local_writes": 256,
+            "remote_writes": 768,
+            "shadow_only_writes": 0,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 20638027,
+              "endpoint": "192.168.1.12:7443",
+              "errors": 1,
+              "generation": 1,
+              "last_error": "no discovered or configured address",
+              "name": "b.dmf.test",
+              "rtt_us": 97,
+              "upload_bytes_per_sec": 22006996
+            }
+          ]
+        }
+      ],
+      "candidate": [
+        {
+          "run": 1,
+          "block_kib": 4,
+          "measurements": {
+            "block_bytes": 4096,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 8097.614,
+            "order": "random",
+            "queue_depth": 1,
+            "read": {
+              "iops": 4967.5613152423875,
+              "mib_per_sec": 19.404536387665576,
+              "operations": 1024,
+              "p50_us": 226.725,
+              "p95_us": 349.916,
+              "p99_us": 446.546
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "iops": 2167.541816967117,
+              "mib_per_sec": 8.466960222527801,
+              "operations": 1024,
+              "p50_us": 435.567,
+              "p95_us": 748.615,
+              "p99_us": 1331.307
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16260,
+              "peak_rss_kib": 16260,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15884,
+              "peak_rss_kib": 16420,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 16032,
+              "peak_rss_kib": 16036,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 16136,
+              "peak_rss_kib": 16136,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 767,
+            "shadow_reads": 1,
+            "local_writes": 256,
+            "remote_writes": 768,
+            "shadow_only_writes": 0,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 32838315,
+              "endpoint": "192.168.1.12:7443",
+              "errors": 1,
+              "generation": 1,
+              "last_error": "no discovered or configured address",
+              "name": "b.dmf.test",
+              "protocol_version": 2,
+              "rtt_us": 224,
+              "upload_bytes_per_sec": 33601743
+            }
+          ]
+        },
+        {
+          "run": 1,
+          "block_kib": 128,
+          "measurements": {
+            "block_bytes": 131072,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 2555.7729999999997,
+            "order": "sequential",
+            "queue_depth": 1,
+            "read": {
+              "iops": 513.699968813596,
+              "mib_per_sec": 64.2124961016995,
+              "operations": 32,
+              "p50_us": 1783.846,
+              "p95_us": 3131.263,
+              "p99_us": 3888.5719999999997
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "iops": 292.8200344539373,
+              "mib_per_sec": 36.60250430674216,
+              "operations": 32,
+              "p50_us": 3297.873,
+              "p95_us": 3953.0420000000004,
+              "p99_us": 5164.264
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16560,
+              "peak_rss_kib": 16560,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15884,
+              "peak_rss_kib": 16420,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 16032,
+              "peak_rss_kib": 16036,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 16136,
+              "peak_rss_kib": 16136,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 25,
+            "shadow_reads": 743,
+            "local_writes": 256,
+            "remote_writes": 768,
+            "shadow_only_writes": 0,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 32838315,
+              "endpoint": "192.168.1.12:7443",
+              "errors": 1,
+              "generation": 1,
+              "last_error": "no discovered or configured address",
+              "name": "b.dmf.test",
+              "protocol_version": 2,
+              "rtt_us": 224,
+              "upload_bytes_per_sec": 33601743
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "block_kib": 4,
+          "measurements": {
+            "block_bytes": 4096,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 2901.832,
+            "order": "random",
+            "queue_depth": 1,
+            "read": {
+              "iops": 5592.743934695146,
+              "mib_per_sec": 21.846655994902914,
+              "operations": 1024,
+              "p50_us": 207.209,
+              "p95_us": 287.179,
+              "p99_us": 353.794
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "iops": 1938.5418070819796,
+              "mib_per_sec": 7.572428933913983,
+              "operations": 1024,
+              "p50_us": 369.113,
+              "p95_us": 1042.105,
+              "p99_us": 5105.103
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16564,
+              "peak_rss_kib": 16564,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15884,
+              "peak_rss_kib": 16420,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 16032,
+              "peak_rss_kib": 16036,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 16136,
+              "peak_rss_kib": 16136,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 8,
+            "shadow_reads": 760,
+            "local_writes": 256,
+            "remote_writes": 768,
+            "shadow_only_writes": 0,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 32838315,
+              "endpoint": "192.168.1.12:7443",
+              "errors": 1,
+              "generation": 1,
+              "last_error": "no discovered or configured address",
+              "name": "b.dmf.test",
+              "protocol_version": 2,
+              "rtt_us": 224,
+              "upload_bytes_per_sec": 33601743
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "block_kib": 128,
+          "measurements": {
+            "block_bytes": 131072,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 2663.585,
+            "order": "sequential",
+            "queue_depth": 1,
+            "read": {
+              "iops": 646.8206983917127,
+              "mib_per_sec": 80.85258729896408,
+              "operations": 32,
+              "p50_us": 1448.085,
+              "p95_us": 2051.266,
+              "p99_us": 2111.9210000000003
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "iops": 322.4767049378661,
+              "mib_per_sec": 40.30958811723326,
+              "operations": 32,
+              "p50_us": 2998.483,
+              "p95_us": 4035.376,
+              "p99_us": 4102.553999999999
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16584,
+              "peak_rss_kib": 16584,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 16016,
+              "peak_rss_kib": 16420,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 16032,
+              "peak_rss_kib": 16036,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 16136,
+              "peak_rss_kib": 16136,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 0,
+            "shadow_reads": 768,
+            "local_writes": 256,
+            "remote_writes": 768,
+            "shadow_only_writes": 0,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 32838315,
+              "endpoint": "192.168.1.12:7443",
+              "errors": 1,
+              "generation": 1,
+              "last_error": "no discovered or configured address",
+              "name": "b.dmf.test",
+              "protocol_version": 2,
+              "rtt_us": 97,
+              "upload_bytes_per_sec": 33601743
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "block_kib": 4,
+          "measurements": {
+            "block_bytes": 4096,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 2524.683,
+            "order": "random",
+            "queue_depth": 1,
+            "read": {
+              "iops": 4954.538360767275,
+              "mib_per_sec": 19.353665471747167,
+              "operations": 1024,
+              "p50_us": 227.20600000000002,
+              "p95_us": 331.28999999999996,
+              "p99_us": 409.778
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "iops": 2646.6181208670173,
+              "mib_per_sec": 10.338352034636786,
+              "operations": 1024,
+              "p50_us": 357.19,
+              "p95_us": 698.43,
+              "p99_us": 1117.727
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16584,
+              "peak_rss_kib": 16584,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 16016,
+              "peak_rss_kib": 16420,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 16032,
+              "peak_rss_kib": 16036,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 16136,
+              "peak_rss_kib": 16136,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 766,
+            "shadow_reads": 2,
+            "local_writes": 256,
+            "remote_writes": 768,
+            "shadow_only_writes": 0,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 32838315,
+              "endpoint": "192.168.1.12:7443",
+              "errors": 1,
+              "generation": 1,
+              "last_error": "no discovered or configured address",
+              "name": "b.dmf.test",
+              "protocol_version": 2,
+              "rtt_us": 97,
+              "upload_bytes_per_sec": 33601743
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "block_kib": 128,
+          "measurements": {
+            "block_bytes": 131072,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 3196.104,
+            "order": "sequential",
+            "queue_depth": 1,
+            "read": {
+              "iops": 563.6208028986173,
+              "mib_per_sec": 70.45260036232716,
+              "operations": 32,
+              "p50_us": 1680.42,
+              "p95_us": 2685.1349999999998,
+              "p99_us": 2746.7
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "iops": 267.96984197056383,
+              "mib_per_sec": 33.49623024632048,
+              "operations": 32,
+              "p50_us": 3591.455,
+              "p95_us": 5021.637,
+              "p99_us": 6721.785
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16588,
+              "peak_rss_kib": 16588,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 16016,
+              "peak_rss_kib": 16420,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 16032,
+              "peak_rss_kib": 16036,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 16136,
+              "peak_rss_kib": 16136,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 0,
+            "shadow_reads": 768,
+            "local_writes": 256,
+            "remote_writes": 768,
+            "shadow_only_writes": 0,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 32838315,
+              "endpoint": "192.168.1.12:7443",
+              "errors": 1,
+              "generation": 1,
+              "last_error": "no discovered or configured address",
+              "name": "b.dmf.test",
+              "protocol_version": 2,
+              "rtt_us": 97,
+              "upload_bytes_per_sec": 33601743
+            }
+          ]
+        }
+      ]
+    },
+    "wan": {
+      "baseline": [
+        {
+          "run": 1,
+          "block_kib": 4,
+          "measurements": {
+            "block_bytes": 4096,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 7944.147,
+            "order": "random",
+            "queue_depth": 1,
+            "read": {
+              "mib_per_sec": 0.5376154867770805,
+              "operations": 1024,
+              "p50_us": 10599.957999999999,
+              "p95_us": 10979.84,
+              "p99_us": 11562.522,
+              "iops": 137.6295646149326
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "mib_per_sec": 0.42908665590595996,
+              "operations": 1024,
+              "p50_us": 11060.841999999999,
+              "p95_us": 15081.27,
+              "p99_us": 23429.796,
+              "iops": 109.84618391192575
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16052,
+              "peak_rss_kib": 16216,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15772,
+              "peak_rss_kib": 15772,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 15728,
+              "peak_rss_kib": 15832,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 15976,
+              "peak_rss_kib": 15976,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 692,
+            "shadow_reads": 76,
+            "local_writes": 256,
+            "remote_writes": 720,
+            "shadow_only_writes": 48,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1328,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 3833521,
+              "endpoint": "10.44.0.3:7443",
+              "errors": 0,
+              "generation": 1,
+              "last_error": null,
+              "name": "c.dmf.test",
+              "rtt_us": 10268,
+              "upload_bytes_per_sec": 4677449
+            }
+          ]
+        },
+        {
+          "run": 1,
+          "block_kib": 128,
+          "measurements": {
+            "block_bytes": 131072,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 6395.763,
+            "order": "sequential",
+            "queue_depth": 1,
+            "read": {
+              "mib_per_sec": 52.18279387435054,
+              "operations": 32,
+              "p50_us": 2050.896,
+              "p95_us": 4373.481000000001,
+              "p99_us": 5769.799,
+              "iops": 417.4623509948043
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "mib_per_sec": 0.9548330179054793,
+              "operations": 32,
+              "p50_us": 112244.917,
+              "p95_us": 312012.558,
+              "p99_us": 312089.353,
+              "iops": 7.638664143243834
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16164,
+              "peak_rss_kib": 17076,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15900,
+              "peak_rss_kib": 16128,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 15776,
+              "peak_rss_kib": 16312,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 15976,
+              "peak_rss_kib": 15976,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 0,
+            "shadow_reads": 768,
+            "local_writes": 256,
+            "remote_writes": 381,
+            "shadow_only_writes": 387,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1304,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 4161722,
+              "endpoint": "10.44.0.3:7443",
+              "errors": 0,
+              "generation": 1,
+              "last_error": null,
+              "name": "c.dmf.test",
+              "rtt_us": 10255,
+              "upload_bytes_per_sec": 4744626
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "block_kib": 4,
+          "measurements": {
+            "block_bytes": 4096,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 2611.687,
+            "order": "random",
+            "queue_depth": 1,
+            "read": {
+              "mib_per_sec": 0.51225018095577,
+              "operations": 1024,
+              "p50_us": 10604.225999999999,
+              "p95_us": 11080.649,
+              "p99_us": 11622.746,
+              "iops": 131.13604632467712
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "mib_per_sec": 0.44690308349625546,
+              "operations": 1024,
+              "p50_us": 11007.983,
+              "p95_us": 14331.415,
+              "p99_us": 16207.541999999998,
+              "iops": 114.4071893750414
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16384,
+              "peak_rss_kib": 17076,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15904,
+              "peak_rss_kib": 16160,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 15928,
+              "peak_rss_kib": 16312,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 15972,
+              "peak_rss_kib": 15972,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 725,
+            "shadow_reads": 43,
+            "local_writes": 256,
+            "remote_writes": 738,
+            "shadow_only_writes": 30,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 4161722,
+              "endpoint": "10.44.0.3:7443",
+              "errors": 0,
+              "generation": 1,
+              "last_error": null,
+              "name": "c.dmf.test",
+              "rtt_us": 10354,
+              "upload_bytes_per_sec": 4744626
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "block_kib": 128,
+          "measurements": {
+            "block_bytes": 131072,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 319.188,
+            "order": "sequential",
+            "queue_depth": 1,
+            "read": {
+              "mib_per_sec": 0.8349272677584498,
+              "operations": 32,
+              "p50_us": 224013.42799999999,
+              "p95_us": 287581.814,
+              "p99_us": 308433.496,
+              "iops": 6.679418142067599
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "mib_per_sec": 0.6977904628625321,
+              "operations": 32,
+              "p50_us": 235554.19,
+              "p95_us": 311497.311,
+              "p99_us": 340765.777,
+              "iops": 5.582323702900257
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16388,
+              "peak_rss_kib": 17076,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15904,
+              "peak_rss_kib": 16160,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 15928,
+              "peak_rss_kib": 16312,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 15976,
+              "peak_rss_kib": 15976,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 445,
+            "shadow_reads": 323,
+            "local_writes": 256,
+            "remote_writes": 529,
+            "shadow_only_writes": 239,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 4161722,
+              "endpoint": "10.44.0.3:7443",
+              "errors": 0,
+              "generation": 1,
+              "last_error": null,
+              "name": "c.dmf.test",
+              "rtt_us": 10344,
+              "upload_bytes_per_sec": 4744626
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "block_kib": 4,
+          "measurements": {
+            "block_bytes": 4096,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 2646.433,
+            "order": "random",
+            "queue_depth": 1,
+            "read": {
+              "mib_per_sec": 0.6033340295184589,
+              "operations": 1024,
+              "p50_us": 10578.518,
+              "p95_us": 10947.369,
+              "p99_us": 11451.133,
+              "iops": 154.4535115567255
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "mib_per_sec": 0.5182943108015603,
+              "operations": 1024,
+              "p50_us": 10956.246,
+              "p95_us": 13197.278,
+              "p99_us": 16301.83,
+              "iops": 132.68334356519944
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16600,
+              "peak_rss_kib": 17076,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15912,
+              "peak_rss_kib": 16220,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 15984,
+              "peak_rss_kib": 16400,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 15976,
+              "peak_rss_kib": 15976,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 606,
+            "shadow_reads": 162,
+            "local_writes": 256,
+            "remote_writes": 628,
+            "shadow_only_writes": 140,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 12670186,
+              "endpoint": "10.44.0.3:7443",
+              "errors": 0,
+              "generation": 1,
+              "last_error": null,
+              "name": "c.dmf.test",
+              "rtt_us": 11190,
+              "upload_bytes_per_sec": 14899121
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "block_kib": 128,
+          "measurements": {
+            "block_bytes": 131072,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 2853.3199999999997,
+            "order": "sequential",
+            "queue_depth": 1,
+            "read": {
+              "mib_per_sec": 0.8010055613954301,
+              "operations": 32,
+              "p50_us": 231369.06199999998,
+              "p95_us": 298124.625,
+              "p99_us": 308443.816,
+              "iops": 6.408044491163441
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "mib_per_sec": 0.7103642967278765,
+              "operations": 32,
+              "p50_us": 238684.43,
+              "p95_us": 297938.205,
+              "p99_us": 366208.649,
+              "iops": 5.682914373823012
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16600,
+              "peak_rss_kib": 17076,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15916,
+              "peak_rss_kib": 16220,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 15984,
+              "peak_rss_kib": 16400,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 15976,
+              "peak_rss_kib": 15976,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 464,
+            "shadow_reads": 304,
+            "local_writes": 256,
+            "remote_writes": 519,
+            "shadow_only_writes": 249,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 12670186,
+              "endpoint": "10.44.0.3:7443",
+              "errors": 0,
+              "generation": 1,
+              "last_error": null,
+              "name": "c.dmf.test",
+              "rtt_us": 10394,
+              "upload_bytes_per_sec": 14899121
+            }
+          ]
+        }
+      ],
+      "candidate": [
+        {
+          "run": 1,
+          "block_kib": 4,
+          "measurements": {
+            "block_bytes": 4096,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 7934.929,
+            "order": "random",
+            "queue_depth": 1,
+            "read": {
+              "iops": 3916.2808983376235,
+              "mib_per_sec": 15.297972259131342,
+              "operations": 1024,
+              "p50_us": 210.655,
+              "p95_us": 308.307,
+              "p99_us": 434.735
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "iops": 115.4584858921505,
+              "mib_per_sec": 0.4510097105162129,
+              "operations": 1024,
+              "p50_us": 11006.148000000001,
+              "p95_us": 11468.346000000001,
+              "p99_us": 19175.398999999998
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16260,
+              "peak_rss_kib": 16572,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15808,
+              "peak_rss_kib": 16164,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 16028,
+              "peak_rss_kib": 16080,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 16068,
+              "peak_rss_kib": 16164,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 7,
+            "shadow_reads": 761,
+            "local_writes": 256,
+            "remote_writes": 768,
+            "shadow_only_writes": 0,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 3782416,
+              "endpoint": "10.44.0.3:7443",
+              "errors": 0,
+              "generation": 1,
+              "last_error": null,
+              "name": "c.dmf.test",
+              "protocol_version": 2,
+              "rtt_us": 10307,
+              "upload_bytes_per_sec": 4698719
+            }
+          ]
+        },
+        {
+          "run": 1,
+          "block_kib": 128,
+          "measurements": {
+            "block_bytes": 131072,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 2745.759,
+            "order": "sequential",
+            "queue_depth": 1,
+            "read": {
+              "iops": 306.3539885106532,
+              "mib_per_sec": 38.29424856383165,
+              "operations": 32,
+              "p50_us": 1822.408,
+              "p95_us": 2956.395,
+              "p99_us": 44141.636
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "iops": 64.89106923782794,
+              "mib_per_sec": 8.111383654728492,
+              "operations": 32,
+              "p50_us": 14393.171,
+              "p95_us": 15876.904,
+              "p99_us": 43911.595
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16548,
+              "peak_rss_kib": 16572,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15808,
+              "peak_rss_kib": 16164,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 16204,
+              "peak_rss_kib": 16204,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 16068,
+              "peak_rss_kib": 16164,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 25,
+            "shadow_reads": 743,
+            "local_writes": 256,
+            "remote_writes": 768,
+            "shadow_only_writes": 0,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 3782416,
+              "endpoint": "10.44.0.3:7443",
+              "errors": 0,
+              "generation": 1,
+              "last_error": null,
+              "name": "c.dmf.test",
+              "protocol_version": 2,
+              "rtt_us": 10307,
+              "upload_bytes_per_sec": 4698719
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "block_kib": 4,
+          "measurements": {
+            "block_bytes": 4096,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 2363.5420000000004,
+            "order": "random",
+            "queue_depth": 1,
+            "read": {
+              "iops": 3965.4618496353096,
+              "mib_per_sec": 15.490085350137928,
+              "operations": 1024,
+              "p50_us": 211.988,
+              "p95_us": 346.82099999999997,
+              "p99_us": 494.06600000000003
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "iops": 114.86523573181098,
+              "mib_per_sec": 0.44869232707738665,
+              "operations": 1024,
+              "p50_us": 10973.046,
+              "p95_us": 12670.35,
+              "p99_us": 16652.578
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16548,
+              "peak_rss_kib": 16572,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15812,
+              "peak_rss_kib": 16164,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 16208,
+              "peak_rss_kib": 16208,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 16072,
+              "peak_rss_kib": 16164,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 6,
+            "shadow_reads": 762,
+            "local_writes": 256,
+            "remote_writes": 768,
+            "shadow_only_writes": 0,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 3782416,
+              "endpoint": "10.44.0.3:7443",
+              "errors": 0,
+              "generation": 1,
+              "last_error": null,
+              "name": "c.dmf.test",
+              "protocol_version": 2,
+              "rtt_us": 10487,
+              "upload_bytes_per_sec": 4698719
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "block_kib": 128,
+          "measurements": {
+            "block_bytes": 131072,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 2414.968,
+            "order": "sequential",
+            "queue_depth": 1,
+            "read": {
+              "iops": 623.3166311746281,
+              "mib_per_sec": 77.91457889682852,
+              "operations": 32,
+              "p50_us": 1582.348,
+              "p95_us": 2149.802,
+              "p99_us": 2202.23
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "iops": 70.69020841470439,
+              "mib_per_sec": 8.836276051838048,
+              "operations": 32,
+              "p50_us": 13986.588,
+              "p95_us": 15136.264,
+              "p99_us": 15817.642
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 16580,
+              "peak_rss_kib": 16580,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15812,
+              "peak_rss_kib": 16164,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 16208,
+              "peak_rss_kib": 16208,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 16072,
+              "peak_rss_kib": 16164,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 0,
+            "shadow_reads": 768,
+            "local_writes": 256,
+            "remote_writes": 768,
+            "shadow_only_writes": 0,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 3782416,
+              "endpoint": "10.44.0.3:7443",
+              "errors": 0,
+              "generation": 1,
+              "last_error": null,
+              "name": "c.dmf.test",
+              "protocol_version": 2,
+              "rtt_us": 10487,
+              "upload_bytes_per_sec": 4698719
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "block_kib": 4,
+          "measurements": {
+            "block_bytes": 4096,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 5833.851000000001,
+            "order": "random",
+            "queue_depth": 1,
+            "read": {
+              "iops": 3920.8446255924014,
+              "mib_per_sec": 15.315799318720318,
+              "operations": 1024,
+              "p50_us": 213.44,
+              "p95_us": 353.704,
+              "p99_us": 528.5310000000001
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "iops": 114.02882183280347,
+              "mib_per_sec": 0.44542508528438857,
+              "operations": 1024,
+              "p50_us": 10982.285,
+              "p95_us": 12980.532,
+              "p99_us": 16692.292
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 17172,
+              "peak_rss_kib": 17172,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15880,
+              "peak_rss_kib": 16348,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 16148,
+              "peak_rss_kib": 16404,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 16588,
+              "peak_rss_kib": 16588,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 6,
+            "shadow_reads": 762,
+            "local_writes": 256,
+            "remote_writes": 768,
+            "shadow_only_writes": 0,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 4316769,
+              "endpoint": "10.44.0.3:7443",
+              "errors": 0,
+              "generation": 1,
+              "last_error": null,
+              "name": "c.dmf.test",
+              "protocol_version": 2,
+              "rtt_us": 10461,
+              "upload_bytes_per_sec": 4590059
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "block_kib": 128,
+          "measurements": {
+            "block_bytes": 131072,
+            "compressible": false,
+            "direct": true,
+            "flush_us": 2691.3559999999998,
+            "order": "sequential",
+            "queue_depth": 1,
+            "read": {
+              "iops": 603.0263101509794,
+              "mib_per_sec": 75.37828876887242,
+              "operations": 32,
+              "p50_us": 1630.488,
+              "p95_us": 2146.635,
+              "p99_us": 2204.855
+            },
+            "target": "/dev/nbd0",
+            "working_set_bytes": 4194304,
+            "write": {
+              "iops": 69.35973044450519,
+              "mib_per_sec": 8.669966305563149,
+              "operations": 32,
+              "p50_us": 14378.663999999999,
+              "p95_us": 15386.533000000001,
+              "p99_us": 16570.053
+            }
+          },
+          "ram": {
+            "a": {
+              "rss_kib": 17176,
+              "peak_rss_kib": 17176,
+              "locked_kib": 9216
+            },
+            "b": {
+              "rss_kib": 15880,
+              "peak_rss_kib": 16348,
+              "locked_kib": 8192
+            },
+            "c": {
+              "rss_kib": 16148,
+              "peak_rss_kib": 16404,
+              "locked_kib": 8192
+            },
+            "d": {
+              "rss_kib": 16588,
+              "peak_rss_kib": 16588,
+              "locked_kib": 8192
+            }
+          },
+          "export_counters": {
+            "local_reads": 256,
+            "remote_reads": 0,
+            "shadow_reads": 768,
+            "local_writes": 256,
+            "remote_writes": 768,
+            "shadow_only_writes": 0,
+            "io_errors": 0
+          },
+          "peers": [
+            {
+              "capacity": {
+                "free_pages": 1280,
+                "total_pages": 2048
+              },
+              "download_bytes_per_sec": 4316769,
+              "endpoint": "10.44.0.3:7443",
+              "errors": 0,
+              "generation": 1,
+              "last_error": null,
+              "name": "c.dmf.test",
+              "protocol_version": 2,
+              "rtt_us": 10461,
+              "upload_bytes_per_sec": 4590059
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
